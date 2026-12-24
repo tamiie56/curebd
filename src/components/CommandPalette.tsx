@@ -24,11 +24,11 @@ export default function CommandPalette({ pages }: { pages: [string, string][] })
   }, [])
   const role = user!.role, me = user!.id
   // each role only finds the records it works with
-  const appts = db.appointments.filter(a => role === 'PATIENT' ? a.patientId === me : role === 'DOCTOR' ? a.doctorId === me : role !== 'PHARMACIST' && role !== 'HOUSEKEEPING' && role !== 'ACCOUNTANT' && role !== 'DELIVERY' && role !== 'DIETARY')
-  const patients = role === 'PATIENT' || role === 'PHARMACIST' || role === 'HOUSEKEEPING' || role === 'DELIVERY' || role === 'DIETARY' ? [] : role === 'DOCTOR' ? db.patients.filter(p => appts.some(a => a.patientId === p.id)) : db.patients
+  const appts = db.appointments.filter(a => role === 'PATIENT' ? a.patientId === me : role === 'DOCTOR' ? a.doctorId === me : role !== 'PHARMACIST' && role !== 'HOUSEKEEPING' && role !== 'ACCOUNTANT' && role !== 'DELIVERY' && role !== 'DIETARY' && role !== 'DRIVER' && role !== 'SECURITY')
+  const patients = role === 'PATIENT' || role === 'PHARMACIST' || role === 'HOUSEKEEPING' || role === 'DELIVERY' || role === 'DIETARY' || role === 'DRIVER' || role === 'SECURITY' ? [] : role === 'DOCTOR' ? db.patients.filter(p => appts.some(a => a.patientId === p.id)) : db.patients
   const invoices = role === 'ADMIN' || role === 'ACCOUNTANT' ? db.invoices : role === 'PATIENT' ? db.invoices.filter(i => i.patientId === me) : []
   const pname = (id: string) => db.patients.find(p => p.id === id)?.name ?? 'Guest'
-  const apptPage = ({ ADMIN: undefined, DOCTOR: '/doctor', STAFF: undefined, PATIENT: '/patient/appointments', NURSE: undefined, PHARMACIST: undefined, RECEPTIONIST: '/receptionist', ACCOUNTANT: undefined, HOUSEKEEPING: undefined, LAB_TECH: undefined, RADIOLOGY: undefined, DELIVERY: undefined, DIETARY: undefined })[role]
+  const apptPage = ({ ADMIN: undefined, DOCTOR: '/doctor', STAFF: undefined, PATIENT: '/patient/appointments', NURSE: undefined, PHARMACIST: undefined, RECEPTIONIST: '/receptionist', ACCOUNTANT: undefined, HOUSEKEEPING: undefined, LAB_TECH: undefined, RADIOLOGY: undefined, DELIVERY: undefined, DIETARY: undefined, DRIVER: undefined, SECURITY: undefined })[role]
   const hits: Hit[] = [
     ...pages.map(([label, to]) => ({ kind: 'Page', label, info: '', to })),
     ...patients.map(p => ({ kind: 'Patient', label: p.name, info: [p.age && `${p.age} years`, p.blood, p.phone, p.allergies && `allergy: ${p.allergies}`, p.cover?.partner].filter(Boolean).join(', '), to: role === 'ADMIN' ? '/admin/billing' : role === 'RECEPTIONIST' ? '/receptionist/inquiry' : role === 'ACCOUNTANT' ? '/accounts' : role === 'NURSE' ? '/nurse' : undefined })),

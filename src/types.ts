@@ -1,4 +1,4 @@
-export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING' | 'LAB_TECH' | 'RADIOLOGY' | 'DELIVERY' | 'DIETARY'
+export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING' | 'LAB_TECH' | 'RADIOLOGY' | 'DELIVERY' | 'DIETARY' | 'DRIVER' | 'SECURITY'
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
 export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
 export interface Cover { partner: string; policyId: string; discount: number }
@@ -49,7 +49,10 @@ export interface Asset { id: string; name: string; warranty: string; lastService
 export interface Ticket { id: string; assetId: string; issue: string; by: string; at: string; done?: boolean }
 export interface Certificate { id: string; type: 'Birth' | 'Death' | 'Fitness' | 'Discharge'; at: string; by: string; data: Record<string, string> }
 export interface Feedback { id: string; name: string; kind: string; text: string; rating: number; department?: string; reply?: string; status: 'OPEN' | 'ASSIGNED' | 'RESOLVED' }
+export interface Entry { id: string; at: string; by: string; ref: string; data: Record<string, string> }
 export interface Db {
+  trips: Record<string, string>; clearances: Record<string, string>; gateOut: Record<string, string>
+  fuel: Entry[]; parking: Entry[]; rounds: Entry[]; fluids: Entry[]; transfers: Entry[]; returns: Entry[]; matches: Entry[]
   suppliers: Supplier[]; purchases: PurchaseOrder[]; general: Record<string, number>; assets: Asset[]; tickets: Ticket[]; certificates: Certificate[]; feedback: Feedback[]; rates: { hospital: number; lab: number }
   deliveries: Record<string, Delivery>; diets: Record<string, string>; meals: Record<string, boolean>
   notices: Notice[]; chats: { id: string; apptId: string; from: string; text: string }[]; leaves: Leave[]; attendance: Record<string, string>; roster: Record<string, string>; salaries: Record<string, number>

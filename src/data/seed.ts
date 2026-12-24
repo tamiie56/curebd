@@ -9,7 +9,7 @@ const batch = (id: string, group: BloodGroup, units: number, age: number): Blood
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString()
 
 export const seed: Db = {
-  users: [user('lt1', 'Rumana Haque', 'LAB_TECH'), user('rd1', 'Dr. Imran Kabir', 'RADIOLOGY'), user('dr1', 'Sohel Rana', 'DELIVERY'), user('dt1', 'Mitu Das', 'DIETARY'), user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
+  users: [user('dv1', 'Kamal Hossain', 'DRIVER'), user('sg1', 'Abdur Rahim', 'SECURITY'), user('lt1', 'Rumana Haque', 'LAB_TECH'), user('rd1', 'Dr. Imran Kabir', 'RADIOLOGY'), user('dr1', 'Sohel Rana', 'DELIVERY'), user('dt1', 'Mitu Das', 'DIETARY'), user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT'),
     user('u6', 'Sadia Afrin', 'RECEPTIONIST'), user('u7', 'Kamal Uddin', 'ACCOUNTANT'), user('u8', 'Rokeya Begum', 'HOUSEKEEPING')],
   doctors: [
@@ -60,7 +60,7 @@ export const seed: Db = {
   waste: [{ id: 'WS-DEMO1', date: today(), ward: 'ICU', category: 'Yellow', kg: 3.5, handler: 'Rokeya Begum', at: ago(120) }],
   transports: [{ id: 'TR-DEMO1', kind: 'Wheelchair', patient: 'Abdul Karim', from: 'Cabin 204', to: 'X-ray room', urgent: false, status: 'REQUESTED', by: 'Shirin Akter', at: ago(10) }],
   notices: [], chats: [], leaves: [], attendance: {}, roster: {}, salaries: {},
-  suppliers: [{ id: 's1', company: 'Square Pharmaceuticals', contact: '01711-000111', due: 0 }, { id: 's2', company: 'Dhaka Surgical Supply', contact: '01811-000222', due: 4500 }], purchases: [],
+  trips: {}, clearances: {}, gateOut: {}, fuel: [], parking: [], rounds: [], fluids: [], transfers: [], returns: [], matches: [], suppliers: [{ id: 's1', company: 'Square Pharmaceuticals', contact: '01711-000111', due: 0 }, { id: 's2', company: 'Dhaka Surgical Supply', contact: '01811-000222', due: 4500 }], purchases: [],
   general: { Syringes: 400, Gloves: 250, 'PPE kits': 40, 'Oxygen cylinders': 12 },
   assets: [{ id: 'as1', name: 'Ventilator 1', warranty: '2028-03-01', lastService: '2026-10-01', nextDue: '2027-01-01', status: 'WORKING' }, { id: 'as2', name: 'X-Ray machine', warranty: '2027-06-15', lastService: '2026-06-10', nextDue: '2026-12-10', status: 'WORKING' },
     { id: 'as3', name: 'ECG machine', warranty: '2027-01-20', lastService: '2026-11-05', nextDue: '2027-05-05', status: 'WORKING' }, { id: 'as4', name: 'Generator', warranty: '2026-08-01', lastService: '2026-09-12', nextDue: '2027-03-12', status: 'WORKING' },

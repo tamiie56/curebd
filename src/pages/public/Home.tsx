@@ -1,3 +1,4 @@
+import { useLang } from '../../lang'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { animate, motion } from 'framer-motion'
@@ -20,6 +21,7 @@ function Count({ to }: { to: number }) {
 }
 export default function Home() {
   const { db, user, requestTest } = useCure()
+  const { t } = useLang()
   const go = useNavigate()
   const [spec, setSpec] = useState('All')
   const [q, setQ] = useState('')
@@ -37,27 +39,27 @@ export default function Home() {
   const h2 = 'mb-6 text-3xl font-extrabold'
   return <><main>
     <section className="bg-gradient-to-br from-white via-white to-primary/15"><div className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">Care that reaches you, from chamber to doorstep</h1>
+      <h1 className="max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">{t('Care that reaches you, from chamber to doorstep')}</h1>
       <svg viewBox="0 0 600 60" aria-hidden className="my-4 w-full max-w-2xl fill-none stroke-accent" strokeWidth="3"><motion.path d="M0 30H180l15-20 20 40 18-48 20 38 12-10H600" {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 } } as object)} transition={{ duration: 2 }} /></svg>
       <div className="relative max-w-xl"><Search size={18} className="absolute left-4 top-3.5 text-slate-400" />
-        <input className="field !pl-11" aria-label="Search" placeholder="Search doctor, specialty or medicine" value={q} onChange={e => setQ(e.target.value)} />
+        <input className="field !pl-11" aria-label="Search" placeholder={t('Search doctor, specialty or medicine')} value={q} onChange={e => setQ(e.target.value)} />
         {q.trim() && <ul className="panel absolute inset-x-0 z-30 mt-1 !p-2 shadow-xl">{results.map(([n, s, to]) => <li key={to}><Link to={to} className="flex justify-between rounded-lg p-2 hover:bg-ice"><b>{n}</b><span className="text-slate-500">{s}</span></Link></li>)}
           {!results.length && <li className="p-2">Nothing matched. Try a specialty or generic name.</li>}</ul>}</div>
-      <div className="mt-5 flex flex-wrap gap-3"><Link to="/book-appointment" className="btn">Book a Doctor</Link><Link to="/pharmacy" className="btn !bg-accent">Order Medicine</Link><button onClick={() => setSos(true)} className="btn !bg-red-600">Emergency Ambulance</button></div>
+      <div className="mt-5 flex flex-wrap gap-3"><Link to="/book-appointment" className="btn">{t('Book a Doctor')}</Link><Link to="/pharmacy" className="btn !bg-accent">{t('Order Medicine')}</Link><button onClick={() => setSos(true)} className="btn !bg-red-600">Emergency Ambulance</button></div>
       <dl className="mt-10 flex flex-wrap gap-10">{([['24/7', 'Emergency'], [<Count to={50} />, 'Specialists'], [<Count to={1000} />, 'Medicines']] as const).map(([v, l]) => <div key={l} className="flex flex-col-reverse"><dt className="text-slate-500">{l}</dt><dd className="text-3xl font-extrabold text-primary">{v}</dd></div>)}</dl>
     </div></section>
     <div className="mx-auto max-w-6xl space-y-20 px-4 py-16">
-      <section id="departments"><h2 className={h2}>Departments and services</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{departments.map(([n, Icon, text], i) =>
+      <section id="departments"><h2 className={h2}>{t('Departments and services')}</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{departments.map(([n, Icon, text], i) =>
         <motion.button key={n} onClick={() => openDept(n)} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.08 }} whileHover={{ y: -4 }} className="panel text-left">
           <Icon className="mb-3 text-primary" size={30} /><p className="font-bold">{n}</p><p className="text-sm text-slate-500">{text}</p></motion.button>)}</div></section>
-      <section id="doctors"><h2 className={h2}>Featured doctors</h2>
+      <section id="doctors"><h2 className={h2}>{t('Featured doctors')}</h2>
         <div className="mb-5 flex flex-wrap gap-2">{['All', ...new Set(db.doctors.map(d => d.specialty))].map(s => <button key={s} onClick={() => setSpec(s)} className={`rounded-full px-4 py-1.5 text-sm ${spec === s ? 'bg-ink text-white' : 'bg-white'}`}>{s}</button>)}</div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{db.doctors.filter(d => spec === 'All' || d.specialty === spec).map(d => <motion.article layout key={d.id} className="panel">
           <div className="flex items-center gap-3">{d.photo ? <img src={d.photo} alt={d.name} className="h-16 w-16 rounded-full object-cover" /> : <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary/10 text-xl font-extrabold text-primary">{d.name.replace('Dr. ', '').split(' ').map(w => w[0]).join('')}</span>}
             <div><h3 className="font-bold">{d.name}</h3><p className="text-sm text-slate-500">{d.degree}, {d.specialty}</p><p className="flex items-center gap-1 text-sm"><Star size={14} className="fill-amber-400 text-amber-400" />{d.rating}</p></div></div>
           <p className="mt-4 text-sm">Next: <b>{nextSlot(d, db.appointments)}</b></p>
-          <div className="mt-3 flex items-center justify-between"><b className="text-lg">{tk(d.fee)}</b><Link to={`/book-appointment?doctor=${d.id}`} className="btn">Book Now</Link></div></motion.article>)}</div></section>
-      <section id="lab"><h2 className={h2}>Lab test packages</h2><div className="panel divide-y">{packages.map(([n, t, p]) => <div key={n} className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <div className="mt-3 flex items-center justify-between"><b className="text-lg">{tk(d.fee)}</b><Link to={`/book-appointment?doctor=${d.id}`} className="btn">{t('Book Now')}</Link></div></motion.article>)}</div></section>
+      <section id="lab"><h2 className={h2}>{t('Lab test packages')}</h2><div className="panel divide-y">{packages.map(([n, t, p]) => <div key={n} className="flex flex-wrap items-center justify-between gap-3 py-4">
         <div><p className="font-bold">{n}</p><p className="text-sm text-slate-500">{t}</p></div><div className="flex items-center gap-4"><b>{tk(p)}</b>
           <button className="btn" disabled={asked === n} onClick={() => { if (user?.role !== 'PATIENT') return go('/auth'); requestTest(n, p); setAsked(n) }}>{asked === n ? 'Requested' : 'Request test'}</button></div></div>)}</div></section>
       <section id="about"><h2 className={h2}>About CureBD</h2><p className="max-w-2xl text-slate-600">CureBD brings doctor visits, lab tests, admission and medicine into one record, so patients and hospital staff see the same information.</p>

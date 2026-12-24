@@ -23,9 +23,11 @@ import LabTech from './pages/dashboards/ops/LabTech'
 import Radiology from './pages/dashboards/ops/Radiology'
 import Delivery from './pages/dashboards/ops/Delivery'
 import Dietary from './pages/dashboards/ops/Dietary'
+import Driver from './pages/dashboards/ops/Driver'
+import Security from './pages/dashboards/ops/Security'
 import { home } from './context/CureContext'
 import type { Role } from './types'
-const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient], ['RECEPTIONIST', Receptionist], ['ACCOUNTANT', Accounts], ['HOUSEKEEPING', Housekeeping], ['LAB_TECH', LabTech], ['RADIOLOGY', Radiology], ['DELIVERY', Delivery], ['DIETARY', () => <Dietary />]]
+const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient], ['RECEPTIONIST', Receptionist], ['ACCOUNTANT', Accounts], ['HOUSEKEEPING', Housekeeping], ['LAB_TECH', LabTech], ['RADIOLOGY', Radiology], ['DELIVERY', Delivery], ['DIETARY', () => <Dietary />], ['DRIVER', Driver], ['SECURITY', Security]]
 export default function App() {
   const tv = useLocation().pathname.startsWith('/display/')
   return <><Routes>
