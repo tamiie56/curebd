@@ -1,4 +1,4 @@
-export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING'
+export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING' | 'LAB_TECH' | 'RADIOLOGY' | 'DELIVERY' | 'DIETARY'
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
 export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
 export interface Cover { partner: string; policyId: string; discount: number }
@@ -11,7 +11,8 @@ export interface Vital { id: string; patientId: string; at: string; bp: string; 
 export interface Note { id: string; at: string; by: string; text: string }
 export interface Alert { id: string; at: string; doctorId: string; text: string; seen: boolean }
 export interface Admission { cover?: Cover; id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string; discharged?: string }
-export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string; home?: string }
+export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string; home?: string; sample?: string; stage?: 'SAMPLE_COLLECTED' | 'PROCESSING' | 'REPORT_READY'; values?: Record<string, string>; signedBy?: string; images?: string[] }
+export interface Delivery { status: 'ASSIGNED' | 'PICKED_UP' | 'ON_THE_WAY' | 'DELIVERED'; cash?: number; signature?: string }
 export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string; batch: string; expiry: string; cost: number }
 export interface CartItem { medicineId: string; qty: number }
 export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string; note?: string }
@@ -43,6 +44,7 @@ export interface Sale { id: string; date: string; lines: { name: string; qty: nu
 export interface Notice { id: string; to: string; text: string; at: string; read: string[] }
 export interface Leave { id: string; userId: string; from: string; to: string; reason: string; status: 'Pending' | 'Approved' | 'Rejected' }
 export interface Db {
+  deliveries: Record<string, Delivery>; diets: Record<string, string>; meals: Record<string, boolean>
   notices: Notice[]; chats: { id: string; apptId: string; from: string; text: string }[]; leaves: Leave[]; attendance: Record<string, string>; roster: Record<string, string>; salaries: Record<string, number>
   sales: Sale[]
   calls: Record<string, string>

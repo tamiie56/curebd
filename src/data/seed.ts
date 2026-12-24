@@ -9,7 +9,7 @@ const batch = (id: string, group: BloodGroup, units: number, age: number): Blood
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString()
 
 export const seed: Db = {
-  users: [user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
+  users: [user('lt1', 'Rumana Haque', 'LAB_TECH'), user('rd1', 'Dr. Imran Kabir', 'RADIOLOGY'), user('dr1', 'Sohel Rana', 'DELIVERY'), user('dt1', 'Mitu Das', 'DIETARY'), user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT'),
     user('u6', 'Sadia Afrin', 'RECEPTIONIST'), user('u7', 'Kamal Uddin', 'ACCOUNTANT'), user('u8', 'Rokeya Begum', 'HOUSEKEEPING')],
   doctors: [
@@ -29,7 +29,7 @@ export const seed: Db = {
   prescriptions: [{ id: 'rx1', patientId: 'p1', doctorId: 'd1', date: '2026-12-20', medicines: 'Napa 500mg 1+0+1', advice: 'Rest, drink water' },
     { id: 'rx2', patientId: 'p2', doctorId: 'd2', date: '2026-12-22', medicines: 'Napa 500, Seclo 20', advice: 'Monitor blood pressure', items: [{ name: 'Napa 500', dose: '1+0+1', days: 5, meal: 'After meal' }, { name: 'Seclo 20', dose: '1+0+1', days: 7, meal: 'Before meal' }] }],
   admissions: [{ id: 'ad1', patientId: 'p2', unit: 'Cabin 204', type: 'Cabin', since: '2026-12-22' }],
-  labTests: [{ id: 'l1', patientId: 'p1', test: 'CBC', price: 500, status: 'Ready' }, { id: 'l2', patientId: 'p2', test: 'Lipid profile', price: 1200, status: 'Pending' }],
+  labTests: [{ id: 'l3', patientId: 'p3', test: 'X-Ray', price: 600, status: 'Pending' }, { id: 'l4', patientId: 'p1', test: 'Blood sugar', price: 200, status: 'Pending', home: 'House 12, Road 5, Dhanmondi' }, { id: 'l1', patientId: 'p1', test: 'CBC', price: 500, status: 'Ready' }, { id: 'l2', patientId: 'p2', test: 'Lipid profile', price: 1200, status: 'Pending' }],
   medicines: [
     med('m1', 'Napa 500', 'Paracetamol', 'Beximco', 'OTC', 12, 500),
     med('m2', 'Seclo 20', 'Omeprazole', 'Square', 'OTC', 70, 240),
@@ -60,7 +60,7 @@ export const seed: Db = {
   waste: [{ id: 'WS-DEMO1', date: today(), ward: 'ICU', category: 'Yellow', kg: 3.5, handler: 'Rokeya Begum', at: ago(120) }],
   transports: [{ id: 'TR-DEMO1', kind: 'Wheelchair', patient: 'Abdul Karim', from: 'Cabin 204', to: 'X-ray room', urgent: false, status: 'REQUESTED', by: 'Shirin Akter', at: ago(10) }],
   notices: [], chats: [], leaves: [], attendance: {}, roster: {}, salaries: {},
-  cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
+  deliveries: {}, diets: { ad1: 'Diabetic' }, meals: {}, cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'DISPATCHED', vehicleId: 'v1' }],
   vehicles: [
     { id: 'v1', plate: 'Dhaka Metro Cha 11-2041', type: 'ICU Ambulance', driver: 'Jamal Uddin', phone: '01711-000001', status: 'ON_TRIP' },

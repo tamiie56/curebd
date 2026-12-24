@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { seed } from '../data/seed'
 import { notices } from './notify'
-import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, Role, User } from '../types'
+import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, LabTest, Delivery, Role, User } from '../types'
 import { addDays, applyCover, coverFor, today, usableUnits, nextToken, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
 
 export const KEY = 'curebd-db-v2'
@@ -181,12 +181,21 @@ function useStore() {
       admissions: unit ? [...d.admissions, { id: `ad${Date.now()}`, patientId: c.patientId, unit, type: target!.type === 'ICU' ? 'ICU' : target!.type === 'Cabin' ? 'Cabin' : 'Ward', since: today() }] : d.admissions },
       unit ? `ER patient admitted to ${unit}` : 'ER patient discharged')
   })
-  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, update, bill, reset, dispatch, completeTrip, registerDonor, requestBlood, decideBlood, logDonation, erIntake, erTreat, erClose }
+  /** Publishes a report to the patient's record; the test is billed only the first time. */
+  const publishReport = (id: string, patch: Partial<LabTest>) => setDb(d => {
+    const t = d.labTests.find(x => x.id === id)
+    if (!t || t.status === 'Ready') return d
+    return log({ ...d, labTests: d.labTests.map(x => x === t ? { ...x, ...patch, status: 'Ready', stage: 'REPORT_READY', signedBy: user?.name } : x), invoices: bill(d, t.patientId, `Lab: ${t.test}`, t.price) }, `${t.test} report ready`)
+  })
+  const collectSample = (id: string) => update(d => ({ labTests: d.labTests.map(t => t.id === id && !t.stage ? { ...t, stage: 'SAMPLE_COLLECTED', sample: 'SMP-' + uid().slice(-7).toUpperCase() } : t) }), 'Sample collected')
+  const setDelivery = (id: string, patch: Delivery) => update(d => ({ deliveries: { ...d.deliveries, [id]: { ...d.deliveries[id], ...patch } },
+    orders: d.orders.map(o => o.id !== id || patch.status === 'PICKED_UP' || patch.status === 'ASSIGNED' ? o : { ...o, status: patch.status === 'ON_THE_WAY' ? 'OUT_FOR_DELIVERY' : 'DELIVERED' }) }), `${id}: ${patch.status}`)
+  return { publishReport, collectSample, setDelivery, db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, update, bill, reset, dispatch, completeTrip, registerDonor, requestBlood, decideBlood, logDonation, erIntake, erTreat, erClose }
 }
 const Ctx = createContext<ReturnType<typeof useStore> | null>(null)
 export function CureProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={useStore()}>{children}</Ctx.Provider>
 }
 export const useCure = () => useContext(Ctx)!
-export const home: Record<Role, string> = { ADMIN: '/admin', DOCTOR: '/doctor', NURSE: '/nurse', STAFF: '/staff', PHARMACIST: '/pharmacy-admin', PATIENT: '/patient', RECEPTIONIST: '/receptionist', ACCOUNTANT: '/accounts', HOUSEKEEPING: '/housekeeping' }
-export const roleLabel: Record<Role, string> = { ADMIN: 'Admin', DOCTOR: 'Doctor', NURSE: 'Nurse', STAFF: 'Emergency and lab staff', PHARMACIST: 'Pharmacist', PATIENT: 'Patient', RECEPTIONIST: 'Front desk', ACCOUNTANT: 'Cashier and accounts', HOUSEKEEPING: 'Housekeeping' }
+export const home: Record<Role, string> = { ADMIN: '/admin', DOCTOR: '/doctor', NURSE: '/nurse', STAFF: '/staff', PHARMACIST: '/pharmacy-admin', PATIENT: '/patient', RECEPTIONIST: '/receptionist', ACCOUNTANT: '/accounts', HOUSEKEEPING: '/housekeeping', LAB_TECH: '/lab-tech', RADIOLOGY: '/radiology', DELIVERY: '/delivery', DIETARY: '/dietary' }
+export const roleLabel: Record<Role, string> = { ADMIN: 'Admin', DOCTOR: 'Doctor', NURSE: 'Nurse', STAFF: 'Emergency and lab staff', PHARMACIST: 'Pharmacist', PATIENT: 'Patient', RECEPTIONIST: 'Front desk', ACCOUNTANT: 'Cashier and accounts', HOUSEKEEPING: 'Housekeeping', LAB_TECH: 'Lab technician', RADIOLOGY: 'Radiology', DELIVERY: 'Delivery rider', DIETARY: 'Dietary and canteen' }

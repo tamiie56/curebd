@@ -19,9 +19,13 @@ import Receptionist from './pages/dashboards/receptionist'
 import Accounts from './pages/dashboards/accounts'
 import Housekeeping from './pages/dashboards/housekeeping'
 import QueueDisplay from './pages/display/QueueDisplay'
+import LabTech from './pages/dashboards/ops/LabTech'
+import Radiology from './pages/dashboards/ops/Radiology'
+import Delivery from './pages/dashboards/ops/Delivery'
+import Dietary from './pages/dashboards/ops/Dietary'
 import { home } from './context/CureContext'
 import type { Role } from './types'
-const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient], ['RECEPTIONIST', Receptionist], ['ACCOUNTANT', Accounts], ['HOUSEKEEPING', Housekeeping]]
+const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient], ['RECEPTIONIST', Receptionist], ['ACCOUNTANT', Accounts], ['HOUSEKEEPING', Housekeeping], ['LAB_TECH', LabTech], ['RADIOLOGY', Radiology], ['DELIVERY', Delivery], ['DIETARY', () => <Dietary />]]
 export default function App() {
   const tv = useLocation().pathname.startsWith('/display/')
   return <><Routes>

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCure } from '../../../context/CureContext'
+import LabReport from '../../../components/LabReport'
+import { otp } from '../ops/shared'
 import RxSheet from '../../../components/RxSheet'
 import SurgeryHistory from '../../../components/SurgeryHistory'
 import { printCard, today } from '../../../utils'
@@ -30,6 +32,6 @@ export default function Records() {
     <SurgeryHistory patientId={user?.id} />
     <section className="panel"><h2 className="font-bold">Blood requests</h2>{!db.bloodRequests.some(r => r.patientId === user?.id) && <p className="text-sm">No blood requests.</p>}
       {db.bloodRequests.filter(r => r.patientId === user?.id).map(r => <p key={r.id} className="border-t py-2 text-sm">{r.id}: {r.units} × {r.group}, needed {r.needBy}, {r.status.toLowerCase()}</p>)}</section>
-    <h2 className="font-bold">Lab reports</h2>{db.labTests.filter(l => l.patientId === user?.id).map(l => <article key={l.id} className="panel"><p className="font-bold">CureBD lab report: {l.test}</p><p className="text-sm">Patient: {user?.name}</p><p className="text-sm">Result: {l.result ?? 'Pending'}</p>
+    <h2 className="font-bold">Lab reports</h2>{db.labTests.filter(l => l.patientId === user?.id).map(l => l.values ? <LabReport key={l.id} test={l} /> : <article key={l.id} className="panel"><p className="font-bold">CureBD lab report: {l.test}</p><p className="text-sm">Patient: {user?.name}</p><p className="text-sm">Result: {l.result ?? 'Pending'}</p>{l.images?.map((src, i) => <img key={i} src={src} alt={`${l.test} scan`} className="max-h-64" />)}{l.home && !l.stage && <p className="text-sm">Rider OTP: {otp(l.id)}</p>}
       {l.status === 'Ready' && <button className="text-sm font-bold text-primary print:hidden" onClick={printCard}>Print report</button>}</article>)}</div>
 }
