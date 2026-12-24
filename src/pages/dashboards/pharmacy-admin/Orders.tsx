@@ -12,6 +12,7 @@ export default function Orders() {
     {db.orders.map(o => { const next = flow[flow.indexOf(o.status) + 1]; const open = o.status !== 'DELIVERED' && o.status !== 'CANCELLED'
       return <article key={o.id} className="panel space-y-1 text-sm"><p className="font-bold">{o.id}, {o.date}, {o.status}</p><p>{o.name}, {o.phone}, {o.address}</p>
         <p>{o.items.map(i => `${db.medicines.find(m => m.id === i.medicineId)?.name ?? 'Removed item'} × ${i.qty}`).join(', ') || o.note || 'See prescription'}</p><p>{o.total ? tk(o.total) : 'Price not set'}, {o.payment}</p>
+        {o.note && o.items.length > 0 && <p>{o.note}</p>}
         {o.prescription && <button onClick={() => setImage(o.prescription!)} aria-label={`View prescription for ${o.id}`}><img src={o.prescription} alt="" className="h-20 rounded-lg border" /></button>}
         {!o.total && open && <form className="flex gap-2" onSubmit={e => { e.preventDefault(); const total = Number(new FormData(e.currentTarget).get('total')); update(d => ({ orders: d.orders.map(x => x.id === o.id ? { ...x, total } : x) }), `${o.id} priced`) }}>
           <input required name="total" type="number" min={1} aria-label="Order total" placeholder="Order total (৳)" className="field !w-48" /><button className="btn">Set price</button></form>}

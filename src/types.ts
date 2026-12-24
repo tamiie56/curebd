@@ -1,8 +1,8 @@
 export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT'
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
 export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string }
-export interface Patient { id: string; name: string; age?: number; blood?: string; allergies?: string; phone?: string }
-export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Checked-in' | 'In Consultation' | 'Done'; token?: number; name?: string; phone?: string }
+export interface Patient { id: string; name: string; age?: number; blood?: string; allergies?: string; emergency?: string; address?: string; family?: { name: string; relation: string; blood: string }[]; phone?: string }
+export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Checked-in' | 'In Consultation' | 'Done' | 'Cancelled'; token?: number; name?: string; phone?: string }
 export interface Prescription { id: string; patientId: string; doctorId: string; date: string; medicines: string; advice: string; items?: RxItem[]; tests?: string[] }
 export interface RxItem { name: string; dose: string; days: number; meal: string }
 export interface Vital { id: string; patientId: string; at: string; bp: string; pulse: string; temp: string; spo2: string; sugar: string }

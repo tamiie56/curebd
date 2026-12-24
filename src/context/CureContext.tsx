@@ -42,7 +42,7 @@ function useStore() {
     return { ...d, cart: [...d.cart.filter(c => c.medicineId !== medicineId), { medicineId, qty: qty + 1 }] }
   })
   const book = (a: { doctorId: string; date: string; time: string; name: string; phone: string }): Appointment | null => {
-    if (db.appointments.some(x => x.doctorId === a.doctorId && x.date === a.date && x.time === a.time)) return null
+    if (db.appointments.some(x => x.status !== 'Cancelled' && x.doctorId === a.doctorId && x.date === a.date && x.time === a.time)) return null
     const patientId = user?.role === 'PATIENT' ? user.id : uid()
     const token = db.appointments.filter(x => x.doctorId === a.doctorId && x.date === a.date).length + 1
     const appt: Appointment = { ...a, id: uid(), patientId, token, status: 'Pending' }
@@ -58,7 +58,7 @@ function useStore() {
     const max = d.medicines.find(m => m.id === medicineId)?.stock ?? 0
     return { ...d, cart: d.cart.flatMap(c => c.medicineId !== medicineId ? [c] : qty > 0 ? [{ ...c, qty: Math.min(qty, max) }] : []) }
   })
-  const placeOrder = (info: Pick<Order, 'name' | 'phone' | 'address' | 'payment' | 'total' | 'prescription'>, fromCart: boolean): string => {
+  const placeOrder = (info: Pick<Order, 'name' | 'phone' | 'address' | 'payment' | 'total' | 'prescription' | 'note'>, fromCart: boolean): string => {
     const id = 'ORD-' + uid().slice(-6).toUpperCase()
     const patientId = user?.role === 'PATIENT' ? user.id : 'guest'
     setDb(d => {

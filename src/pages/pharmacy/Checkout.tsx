@@ -5,16 +5,21 @@ import { tk } from '../../components/ui'
 import CartItems, { useCart } from '../../components/CartItems'
 import PrescriptionPicker from '../../components/PrescriptionPicker'
 export default function Checkout() {
-  const { user, placeOrder } = useCure()
+  const { db, user, placeOrder } = useCure()
+  const me = db.patients.find(p => p.id === user?.id)
+  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
+  const recent = db.prescriptions.filter(r => r.patientId === user?.id && r.date >= since)
   const { lines, subtotal } = useCart()
-  const [f, setF] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', address: '', area: 'Dhaka', payment: 'Cash on Delivery' })
+  const [f, setF] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', address: me?.address ?? '', area: 'Dhaka', payment: 'Cash on Delivery' })
   const [code, setCode] = useState('')
   const [applied, setApplied] = useState(false)
   const [note, setNote] = useState('')
   const [image, setImage] = useState('')
   const [id, setId] = useState('')
   const [error, setError] = useState('')
-  const needsRx = lines.some(l => l.prescriptionRequired)
+  const covered = (name: string) => recent.some(r => r.items?.some(i => i.name === name))
+  const needsRx = lines.some(l => l.prescriptionRequired && !covered(l.name))
+  const verified = lines.filter(l => l.prescriptionRequired && covered(l.name)).map(l => l.name)
   const discount = applied ? Math.round(subtotal * 0.1) : 0
   const delivery = f.area === 'Dhaka' ? 60 : 120
   const total = subtotal - discount + delivery
@@ -22,7 +27,7 @@ export default function Checkout() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (needsRx && !image) return setError('Upload a prescription for the Rx items.')
-    setId(placeOrder({ name: f.name, phone: f.phone, address: `${f.address} (${f.area})`, payment: f.payment, total, prescription: needsRx ? image : undefined }, true))
+    setId(placeOrder({ name: f.name, phone: f.phone, address: `${f.address} (${f.area})`, payment: f.payment, total, prescription: needsRx ? image : undefined, note: verified.length ? `On CureBD prescription: ${verified.join(', ')}` : undefined }, true))
   }
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   if (id) return <main className="mx-auto max-w-md px-4 py-16 text-center"><h1 className="text-2xl font-extrabold">Order placed</h1><p className="my-3">Your order number is <b>{id}</b>.</p>

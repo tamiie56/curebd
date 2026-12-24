@@ -23,7 +23,7 @@ export default function Team() {
     setError(''); e.currentTarget.reset()
   }
   const removeDoctor = (d: Doctor) => {
-    if (db.appointments.some(a => a.doctorId === d.id && a.status !== 'Done')) return setError(`${d.name} still has open appointments.`)
+    if (db.appointments.some(a => a.doctorId === d.id && a.status !== 'Done' && a.status !== 'Cancelled')) return setError(`${d.name} still has open appointments.`)
     if (confirm(`Delete ${d.name}?`)) update(x => ({ doctors: x.doctors.filter(y => y.id !== d.id) }), `Deleted ${d.name}`)
   }
   const fields = [['name', 'Name'], ['specialty', 'Specialty'], ['degree', 'Degree'], ['chamber', 'Chamber days and place'], ['fee', 'Fee (৳)'], ['from', 'Opens (hour, 0–23)'], ['to', 'Closes (hour, 0–23)']] as const

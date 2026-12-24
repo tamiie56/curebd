@@ -7,7 +7,7 @@ export function slots(doc: Doctor, date: string, taken: Appointment[]) {
   const out: string[] = []
   for (let m = doc.from * 60; m < doc.to * 60; m += 30) {
     const t = `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`
-    if (m > min && !taken.some(a => a.doctorId === doc.id && a.date === date && a.time === t)) out.push(t)
+    if (m > min && !taken.some(a => a.status !== 'Cancelled' && a.doctorId === doc.id && a.date === date && a.time === t)) out.push(t)
   }
   return out
 }
@@ -18,4 +18,10 @@ export function nextSlot(doc: Doctor, taken: Appointment[]) {
     if (t) return `${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${t}`
   }
   return 'Fully booked'
+}
+export function printCard(e: { currentTarget: Element }) {
+  const el = e.currentTarget.closest('article')!
+  el.id = 'slip'
+  window.addEventListener('afterprint', () => el.removeAttribute('id'), { once: true })
+  window.print()
 }

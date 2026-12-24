@@ -7,6 +7,7 @@ const menus: Partial<Record<Role, [string, string][]>> = {
   DOCTOR: [['Queue', '/doctor'], ['Schedule', '/doctor/schedule']],
   NURSE: [['Patients', '/nurse'], ['Handover', '/nurse/handover']],
   PHARMACIST: [['Dashboard', '/pharmacy-admin'], ['Inventory', '/pharmacy-admin/inventory'], ['Orders', '/pharmacy-admin/orders'], ['POS', '/pharmacy-admin/pos']],
+  PATIENT: [['Overview', '/patient'], ['Appointments', '/patient/appointments'], ['Records', '/patient/records'], ['Orders', '/patient/orders'], ['Profile', '/patient/profile']],
   ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['Beds', '/admin/beds'], ['Billing', '/admin/billing'], ['Settings', '/admin/settings']],
   STAFF: [['Queue', '/staff'], ['Admissions', '/staff/admissions'], ['Lab', '/staff/lab']] }
 export default function DashboardLayout({ role }: { role: Role }) {
