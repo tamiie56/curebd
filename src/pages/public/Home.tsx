@@ -31,18 +31,18 @@ export default function Home() {
     if (d === 'Pathology Lab') return go('/#lab')
     setSpec(d); go('/#doctors')
   }
-  const h2 = 'text-3xl font-extrabold tracking-tight md:text-4xl'
+  const h2 = 'text-2xl font-extrabold tracking-tight md:text-3xl'
   const wrap = 'mx-auto w-full max-w-6xl px-4'
   return <><main>
     <section className="hero flex items-center text-white"><div className={`${wrap} grid items-center gap-12 py-12 lg:grid-cols-[1.25fr_1fr]`}>
       <div className="min-w-0">
-        <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl xl:text-7xl">{t('Care that reaches you, from chamber to doorstep')}</h1>
-        <div className="relative max-w-2xl text-ink"><Search size={20} className="absolute left-5 top-[1.15rem] text-slate-400" />
-          <input className="field !rounded-full !py-4 !pl-14 shadow-2xl" aria-label="Search" placeholder={t('Search doctor, specialty or medicine')} value={q} onChange={e => setQ(e.target.value)} />
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl xl:text-5xl">{t('Care that reaches you, from chamber to doorstep')}</h1>
+        <div className="relative mt-6 max-w-2xl text-ink"><Search size={20} className="absolute left-5 top-3 text-slate-400" />
+          <input className="field !rounded-full !py-3 !pl-14 shadow-2xl" aria-label="Search" placeholder={t('Search doctor, specialty or medicine')} value={q} onChange={e => setQ(e.target.value)} />
           {q.trim() && <ul className="panel absolute inset-x-0 z-30 mt-2 !p-2 shadow-2xl">{results.map(([n, s, to]) => <li key={to}><Link to={to} className="flex justify-between rounded-lg p-2 hover:bg-ice"><b>{n}</b><span className="text-slate-500">{s}</span></Link></li>)}
             {!results.length && <li className="p-2">Nothing matched. Try a specialty or generic name.</li>}</ul>}</div>
-        <div className="mt-6 flex flex-wrap gap-3"><Link to="/book-appointment" className="btn !px-7 !py-3.5">{t('Book a Doctor')}</Link><Link to="/pharmacy" className="btn !bg-accent !px-7 !py-3.5">{t('Order Medicine')}</Link><button onClick={() => setSos(true)} className="btn !bg-red-600 !px-7 !py-3.5">Emergency Ambulance</button></div>
-        <dl className="mt-10 grid max-w-2xl grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-6">{([['24/7', 'Emergency'], [db.doctors.length, 'Specialists'], [db.medicines.length, 'Medicines']] as const).map(([v, l]) => <div key={l} className="flex flex-col-reverse px-4 first:pl-0"><dt className="text-white/60">{l}</dt><dd className="text-3xl font-extrabold text-primary md:text-4xl">{v}</dd></div>)}</dl>
+        <div className="mt-6 flex flex-wrap gap-3"><Link to="/book-appointment" className="btn !px-6 !py-3">{t('Book a Doctor')}</Link><Link to="/pharmacy" className="btn !bg-accent !px-6 !py-3">{t('Order Medicine')}</Link><button onClick={() => setSos(true)} className="btn !bg-red-600 !px-6 !py-3">Emergency Ambulance</button></div>
+        <dl className="mt-10 grid max-w-2xl grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-6">{([['24/7', 'Emergency'], [db.doctors.length, 'Specialists'], [db.medicines.length, 'Medicines']] as const).map(([v, l]) => <div key={l} className="flex flex-col-reverse px-4 first:pl-0"><dt className="text-white/60">{l}</dt><dd className="text-2xl font-extrabold text-primary">{v}</dd></div>)}</dl>
       </div>
       <aside className="panel hidden !p-7 text-ink shadow-2xl lg:block"><h2 className="mb-3 text-xl font-extrabold">{t('Featured doctors')}</h2><ul className="divide-y">{db.doctors.slice(0, 4).map(d => <li key={d.id} className="flex items-center gap-4 py-4">
         <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 font-extrabold text-primary">{initials(d.name)}</span>
@@ -59,7 +59,7 @@ export default function Home() {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{db.doctors.filter(d => spec === 'All' || d.specialty === spec).map(d => <motion.article layout key={d.id} className="panel flex flex-col gap-4 hover:shadow-xl">
         <div className="flex items-center gap-4">{d.photo ? <img src={d.photo} alt={d.name} className="h-16 w-16 rounded-2xl object-cover" /> : <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-extrabold text-primary">{initials(d.name)}</span>}
           <div className="min-w-0"><h3 className="text-lg font-bold">{d.name}</h3><p className="text-sm text-slate-500">{d.degree}, {d.specialty}</p></div></div>
-        <div className="flex items-center justify-between rounded-xl bg-ice px-4 py-3 text-sm"><span>Next: <b>{nextSlot(d, db.appointments)}</b></span><span className="flex items-center gap-1 font-bold"><Star size={14} className="fill-amber-400 text-amber-400" />{d.rating}</span></div>
+        <div className="flex items-center justify-between rounded-lg bg-slate-700 px-4 py-3 text-sm text-white"><span>Next: <b>{nextSlot(d, db.appointments)}</b></span><span className="flex items-center gap-1 font-bold"><Star size={14} className="fill-amber-400 text-amber-400" />{d.rating}</span></div>
         <div className="mt-auto flex items-center justify-between"><b className="text-2xl">{tk(d.fee)}</b><Link to={`/book-appointment?doctor=${d.id}`} className="btn">{t('Book Now')}</Link></div></motion.article>)}</div></div></section>
 
     <section id="lab" className="py-20"><div className={wrap}><h2 className={`${h2} mb-8`}>{t('Lab test packages')}</h2><div className="grid gap-5 md:grid-cols-3">{packages.map(([n, text, p]) => <div key={n} className="panel flex flex-col gap-4 !p-7 hover:shadow-xl">

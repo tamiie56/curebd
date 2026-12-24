@@ -101,7 +101,6 @@ label > .field { margin-top: .375rem; }
 
 /* Public website: use the width of the screen, and a full-screen hero */
 @media screen {
-  html:has(.site) { font-size: clamp(16px, 1vw, 20px); }
   .site .max-w-6xl { max-width: 120rem; padding-inline: clamp(1rem, 4vw, 4.5rem); }
   .site .panel { border-radius: 1.5rem; transition: box-shadow .25s, border-color .25s; }
 }
@@ -113,4 +112,15 @@ label > .field { margin-top: .375rem; }
   .site .panel { border-radius: .75rem; box-shadow: none; }
   .site .btn, .site .field, .site .hero .field { border-radius: .5rem !important; }
   .site .rounded-2xl { border-radius: .625rem; }
+}
+
+/* Light tinted boxes become solid colour with white text, in both themes */
+@media screen {
+  :is(.bg-primary\/10, .bg-primary\/15, .bg-sky-50, .bg-sky-100) { background-color: #0369a1 !important; }
+  :is(.bg-accent\/15, .bg-accent\/20, .bg-green-50, .bg-green-100) { background-color: #3f6212 !important; }
+  :is(.bg-amber-50, .bg-amber-100) { background-color: #92400e !important; }
+  :is(.bg-red-50, .bg-red-100) { background-color: #991b1b !important; }
+  :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100),
+  :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100) :not(.field, .field *, .btn, .btn *, .bg-white, .bg-white *) { color: #fff !important; }
+  .admin .side-link.active { background: #0369a1; color: #fff; }
 }
