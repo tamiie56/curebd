@@ -7,7 +7,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const load = (): Db => {
   try {
     const saved: Partial<Db> = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return { ...seed, ...saved, medicines: seed.medicines.map(m => ({ ...m, stock: saved.medicines?.find(x => x.id === m.id)?.stock ?? m.stock })) }
+    return { ...seed, ...saved, prescriptions: [...(saved.prescriptions ?? []), ...seed.prescriptions.filter(s => !saved.prescriptions?.some(x => x.id === s.id))], medicines: seed.medicines.map(m => ({ ...m, stock: saved.medicines?.find(x => x.id === m.id)?.stock ?? m.stock })) }
   } catch { return seed }
 }
 function useStore() {

@@ -4,6 +4,8 @@ import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
 import type { Role } from '../types'
 const menus: Partial<Record<Role, [string, string][]>> = {
+  DOCTOR: [['Queue', '/doctor'], ['Schedule', '/doctor/schedule']],
+  NURSE: [['Patients', '/nurse'], ['Handover', '/nurse/handover']],
   ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['Beds', '/admin/beds'], ['Billing', '/admin/billing'], ['Settings', '/admin/settings']],
   STAFF: [['Queue', '/staff'], ['Admissions', '/staff/admissions'], ['Lab', '/staff/lab']] }
 export default function DashboardLayout({ role }: { role: Role }) {

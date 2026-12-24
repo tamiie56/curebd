@@ -13,10 +13,11 @@ export const seed: Db = {
     { id: 'd5', name: 'Dr. Nasrin Chowdhury', specialty: 'Neurology', chamber: 'Sun–Wed, 5–8 PM, Gulshan', fee: 1500, rating: 4.8, degree: 'MBBS, MD', days: [0, 1, 2, 3], from: 17, to: 20 },
     { id: 'd6', name: 'Dr. Sajid Karim', specialty: 'Orthopedics', chamber: 'Sat–Tue, 3–7 PM, Sylhet', fee: 900, rating: 4.6, degree: 'MBBS, MS', days: [6, 0, 1, 2], from: 15, to: 19 },
     { id: 'd7', name: 'Dr. Tasnim Alam', specialty: 'Dental', chamber: 'Sat–Thu, 11 AM–3 PM, Banani', fee: 600, rating: 4.7, degree: 'BDS, FCPS', days: [6, 0, 1, 2, 3, 4], from: 11, to: 15 }],
-  patients: [{ id: 'p1', name: 'Nusrat Jahan', age: 29, blood: 'B+' }, { id: 'p2', name: 'Abdul Karim', age: 61, blood: 'O+' }],
+  patients: [{ id: 'p1', name: 'Nusrat Jahan', age: 29, blood: 'B+' }, { id: 'p2', name: 'Abdul Karim', age: 61, blood: 'O+', allergies: 'Penicillin' }],
   appointments: [{ id: 'a1', patientId: 'p1', doctorId: 'd1', date: '2026-12-27', time: '5:30 PM', status: 'Confirmed' },
     { id: 'a2', patientId: 'p2', doctorId: 'd2', date: '2026-12-28', time: '4:15 PM', status: 'Pending' }],
-  prescriptions: [{ id: 'rx1', patientId: 'p1', doctorId: 'd1', date: '2026-12-20', medicines: 'Napa 500mg 1+0+1', advice: 'Rest, drink water' }],
+  prescriptions: [{ id: 'rx1', patientId: 'p1', doctorId: 'd1', date: '2026-12-20', medicines: 'Napa 500mg 1+0+1', advice: 'Rest, drink water' },
+    { id: 'rx2', patientId: 'p2', doctorId: 'd2', date: '2026-12-22', medicines: 'Napa 500, Seclo 20', advice: 'Monitor blood pressure', items: [{ name: 'Napa 500', dose: '1+0+1', days: 5, meal: 'After meal' }, { name: 'Seclo 20', dose: '1+0+1', days: 7, meal: 'Before meal' }] }],
   admissions: [{ id: 'ad1', patientId: 'p2', unit: 'Cabin 204', type: 'Cabin', since: '2026-12-22' }],
   labTests: [{ id: 'l1', patientId: 'p1', test: 'CBC', price: 500, status: 'Ready' }, { id: 'l2', patientId: 'p2', test: 'Lipid profile', price: 1200, status: 'Pending' }],
   medicines: [
@@ -38,6 +39,7 @@ export const seed: Db = {
     med('m16', 'Safi', 'Herbal syrup', 'Hamdard', 'Herbal', 150, 0, false, '200 ml')],
   beds: ([['General Ward', 'Ward', 8], ['Cabin', 'Cabin', 6], ['ICU', 'ICU', 4], ['Emergency', 'ER', 4]] as const).flatMap(([type, p, n]) =>
     Array.from({ length: n }, (_, i): Bed => { const id = `${p} ${type === 'Cabin' ? 201 + i : i + 1}`; return { id, type, status: id === 'Cabin 204' ? 'Occupied' : i === 1 ? 'Cleaning' : i === 2 ? 'Reserved' : 'Available' } })),
+  vitals: [], given: [], notes: [], alerts: [],
   cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'Dispatched' }],
   logs: [], sessionId: null,

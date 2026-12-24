@@ -51,7 +51,7 @@ export default function Staff() {
       <select required name="doctorId" aria-label="Doctor" className="field"><option value="">Doctor</option>{db.doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select><button className="btn">Add walk-in</button></form>
     <input type="date" aria-label="Queue date" className="field !w-48" value={date} onChange={e => setDate(e.target.value)} />
     <ul className="panel divide-y">{db.appointments.filter(a => a.date === date).map(a => <li key={a.id} className="flex flex-wrap justify-between gap-2 py-3"><span><b>Token {a.token ?? '-'}</b> {a.name ?? patient(a.patientId)}, {db.doctors.find(d => d.id === a.doctorId)?.name}, {a.time}</span>
-      {a.status === 'Checked-in' ? <span className="font-bold text-green-800">Checked-in, waiting for doctor</span> : a.status === 'Done' ? <span>Done</span> : <button className="btn" onClick={() => checkIn(a.id)}>Verify and check in</button>}</li>)}
+      {a.status === 'Checked-in' ? <span className="font-bold text-green-800">Checked-in, waiting for doctor</span> : a.status === 'Done' || a.status === 'In Consultation' ? <span>{a.status}</span> : <button className="btn" onClick={() => checkIn(a.id)}>Verify and check in</button>}</li>)}
       {!db.appointments.some(a => a.date === date) && <li>No appointments on this date.</li>}</ul>
     <Board title="Ambulance requests" stats={[['Requests', db.ambulance.length]]} head={['Caller', 'Phone', 'Pickup', 'Status']} rows={db.ambulance.map(a => [a.caller, a.phone, a.pickup, a.status])} /></div>
 }
