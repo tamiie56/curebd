@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import PublicLayout from './layouts/PublicLayout'
 import DashboardLayout from './layouts/DashboardLayout'
 import RoleSwitcher from './components/RoleSwitcher'
@@ -15,14 +15,20 @@ import Nurse from './pages/dashboards/nurse'
 import Staff from './pages/dashboards/staff'
 import PharmacyAdmin from './pages/dashboards/pharmacy-admin'
 import Patient from './pages/dashboards/patient'
+import Receptionist from './pages/dashboards/receptionist'
+import Accounts from './pages/dashboards/accounts'
+import Housekeeping from './pages/dashboards/housekeeping'
+import QueueDisplay from './pages/display/QueueDisplay'
 import { home } from './context/CureContext'
 import type { Role } from './types'
-const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient]]
+const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient], ['RECEPTIONIST', Receptionist], ['ACCOUNTANT', Accounts], ['HOUSEKEEPING', Housekeeping]]
 export default function App() {
+  const tv = useLocation().pathname.startsWith('/display/')
   return <><Routes>
+    <Route path="/display/queue" element={<QueueDisplay />} />
     <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/pharmacy" element={<Pharmacy />} /><Route path="/pharmacy/checkout" element={<Checkout />} /><Route path="/book-appointment" element={<BookAppointment />} /><Route path="/lab-tests" element={<LabTests />} /><Route path="/blood-bank" element={<BloodBank />} /></Route>
     <Route path="/auth" element={<Auth />} />
     {panels.map(([role, Page]) => <Route key={role} path={`${home[role]}/*`} element={<DashboardLayout role={role} />}><Route path="*" element={<Page />} /></Route>)}
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes><RoleSwitcher /></>
+  </Routes>{!tv && <RoleSwitcher />}</>
 }

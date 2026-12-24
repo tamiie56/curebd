@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { LogOut, Menu } from 'lucide-react'
 import CommandPalette from '../components/CommandPalette'
 import ThemeToggle from '../components/ThemeToggle'
-import { home, useCure } from '../context/CureContext'
+import { home, roleLabel, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
 import NotificationBell from '../components/NotificationBell'
 import MyDuty from '../components/MyDuty'
@@ -13,8 +13,11 @@ const menus: Partial<Record<Role, [string, string][]>> = {
   NURSE: [['Patients', '/nurse'], ['Handover', '/nurse/handover'], ['My duty', '/nurse/duty']],
   PHARMACIST: [['Dashboard', '/pharmacy-admin'], ['Inventory', '/pharmacy-admin/inventory'], ['Orders', '/pharmacy-admin/orders'], ['POS', '/pharmacy-admin/pos'], ['My duty', '/pharmacy-admin/duty']],
   PATIENT: [['Overview', '/patient'], ['Appointments', '/patient/appointments'], ['Records', '/patient/records'], ['Orders', '/patient/orders'], ['Profile', '/patient/profile']],
-  ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['HR and payroll', '/admin/hr'], ['Beds', '/admin/beds'], ['Operation theatre', '/admin/ot'], ['Blood bank', '/admin/blood-bank'], ['Ambulance', '/admin/ambulance'], ['Billing', '/admin/billing'], ['Settings', '/admin/settings']],
-  STAFF: [['Queue', '/staff'], ['Emergency', '/staff/emergency'], ['Ambulance', '/staff/ambulance'], ['Blood bank', '/staff/blood-bank'], ['Admissions', '/staff/admissions'], ['Lab', '/staff/lab'], ['My duty', '/staff/duty']] }
+  ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['HR and payroll', '/admin/hr'], ['Beds', '/admin/beds'], ['Operation theatre', '/admin/ot'], ['Blood bank', '/admin/blood-bank'], ['Ambulance', '/admin/ambulance'], ['Billing', '/admin/billing'], ['Approvals', '/admin/approvals'], ['Settings', '/admin/settings']],
+  STAFF: [['Emergency', '/staff'], ['Ambulance', '/staff/ambulance'], ['Blood bank', '/staff/blood-bank'], ['Lab', '/staff/lab'], ['My duty', '/staff/duty']],
+  RECEPTIONIST: [['Front desk', '/receptionist'], ['Registration', '/receptionist/patients'], ['Inquiry', '/receptionist/inquiry'], ['Passes', '/receptionist/passes'], ['Admissions', '/receptionist/admissions'], ['My duty', '/receptionist/duty']],
+  ACCOUNTANT: [['Billing counter', '/accounts'], ['Deposits', '/accounts/deposits'], ['Dues', '/accounts/dues'], ['Discounts and refunds', '/accounts/approvals'], ['Cash register', '/accounts/register'], ['Expenses', '/accounts/expenses'], ['Profit and loss', '/accounts/profit-loss'], ['My duty', '/accounts/duty']],
+  HOUSEKEEPING: [['Bed turnaround', '/housekeeping'], ['Laundry', '/housekeeping/laundry'], ['Waste log', '/housekeeping/waste'], ['Transport', '/housekeeping/transport'], ['My duty', '/housekeeping/duty']] }
 export default function DashboardLayout({ role }: { role: Role }) {
   const { user, logout } = useCure()
   const go = useNavigate()
@@ -26,7 +29,7 @@ export default function DashboardLayout({ role }: { role: Role }) {
   return <div className="min-h-screen md:flex">
     {drawer && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setDrawer(false)} />}
     <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col items-start gap-6 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-all md:visible md:static md:w-60 md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}>
-      <Logo /><div><p className="font-bold">{user.name}</p><p className="text-sm capitalize text-accent">{role.toLowerCase()}</p></div>
+      <Logo /><div><p className="font-bold">{user.name}</p><p className="text-sm text-accent">{roleLabel[role]}</p></div>
       <nav className="flex w-full flex-col gap-1">{menus[role]?.map(([n, to]) =>
         <NavLink key={to} to={to} end className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-primary/10 font-bold text-ink' : 'hover:bg-ice'}`}>{n}</NavLink>)}</nav>
       <button onClick={() => { logout(); go('/auth') }} className="mt-auto flex items-center gap-2 text-sm text-slate-600"><LogOut size={16} />Sign out</button>

@@ -24,18 +24,18 @@ export default function CommandPalette({ pages }: { pages: [string, string][] })
   }, [])
   const role = user!.role, me = user!.id
   // each role only finds the records it works with
-  const appts = db.appointments.filter(a => role === 'PATIENT' ? a.patientId === me : role === 'DOCTOR' ? a.doctorId === me : role !== 'PHARMACIST')
-  const patients = role === 'PATIENT' || role === 'PHARMACIST' ? [] : role === 'DOCTOR' ? db.patients.filter(p => appts.some(a => a.patientId === p.id)) : db.patients
-  const invoices = role === 'ADMIN' ? db.invoices : role === 'PATIENT' ? db.invoices.filter(i => i.patientId === me) : []
+  const appts = db.appointments.filter(a => role === 'PATIENT' ? a.patientId === me : role === 'DOCTOR' ? a.doctorId === me : role !== 'PHARMACIST' && role !== 'HOUSEKEEPING' && role !== 'ACCOUNTANT')
+  const patients = role === 'PATIENT' || role === 'PHARMACIST' || role === 'HOUSEKEEPING' ? [] : role === 'DOCTOR' ? db.patients.filter(p => appts.some(a => a.patientId === p.id)) : db.patients
+  const invoices = role === 'ADMIN' || role === 'ACCOUNTANT' ? db.invoices : role === 'PATIENT' ? db.invoices.filter(i => i.patientId === me) : []
   const pname = (id: string) => db.patients.find(p => p.id === id)?.name ?? 'Guest'
-  const apptPage = ({ ADMIN: undefined, DOCTOR: '/doctor', STAFF: '/staff', PATIENT: '/patient/appointments', NURSE: undefined, PHARMACIST: undefined })[role]
+  const apptPage = ({ ADMIN: undefined, DOCTOR: '/doctor', STAFF: undefined, PATIENT: '/patient/appointments', NURSE: undefined, PHARMACIST: undefined, RECEPTIONIST: '/receptionist', ACCOUNTANT: undefined, HOUSEKEEPING: undefined })[role]
   const hits: Hit[] = [
     ...pages.map(([label, to]) => ({ kind: 'Page', label, info: '', to })),
-    ...patients.map(p => ({ kind: 'Patient', label: p.name, info: [p.age && `${p.age} years`, p.blood, p.phone, p.allergies && `allergy: ${p.allergies}`, p.cover?.partner].filter(Boolean).join(', '), to: role === 'ADMIN' ? '/admin/billing' : role === 'STAFF' ? '/staff/admissions' : role === 'NURSE' ? '/nurse' : undefined })),
+    ...patients.map(p => ({ kind: 'Patient', label: p.name, info: [p.age && `${p.age} years`, p.blood, p.phone, p.allergies && `allergy: ${p.allergies}`, p.cover?.partner].filter(Boolean).join(', '), to: role === 'ADMIN' ? '/admin/billing' : role === 'RECEPTIONIST' ? '/receptionist/inquiry' : role === 'ACCOUNTANT' ? '/accounts' : role === 'NURSE' ? '/nurse' : undefined })),
     ...db.doctors.map(d => ({ kind: 'Doctor', label: d.name, info: `${d.specialty}, ${d.chamber}`, to: role === 'ADMIN' ? '/admin/team' : role === 'PATIENT' ? `/book-appointment?doctor=${d.id}` : undefined })),
     ...db.medicines.map(m => ({ kind: 'Medicine', label: m.name, info: `${m.generic}, ${tk(m.price)}, stock ${m.stock}`, to: role === 'PHARMACIST' ? '/pharmacy-admin/inventory' : `/pharmacy?q=${encodeURIComponent(m.name)}` })),
     ...appts.map(a => ({ kind: 'Appointment', label: `${a.name ?? pname(a.patientId)}, ${a.date}`, info: `${db.doctors.find(d => d.id === a.doctorId)?.name}, ${a.time}, ${a.status}`, to: apptPage })),
-    ...invoices.map(i => ({ kind: 'Invoice', label: `${i.id} ${pname(i.patientId)}`, info: `${i.title}, ${tk(i.amount)}, ${i.paid ? 'paid' : 'due'}`, to: role === 'ADMIN' ? '/admin/billing' : undefined, state: { open: i.id } }))]
+    ...invoices.map(i => ({ kind: 'Invoice', label: `${i.id} ${pname(i.patientId)}`, info: `${i.title}, ${tk(i.amount)}, ${i.paid ? 'paid' : 'due'}`, to: role === 'ADMIN' ? '/admin/billing' : role === 'ACCOUNTANT' ? '/accounts' : undefined, state: role === 'ACCOUNTANT' ? { patient: i.patientId } : { open: i.id } }))]
   const term = q.trim().toLowerCase()
   const found = hits.filter(h => term ? `${h.kind} ${h.label} ${h.info}`.toLowerCase().includes(term) : h.kind === 'Page').slice(0, 12)
   const jump = (h: Hit) => { go(h.to!, { state: h.state }); close() }

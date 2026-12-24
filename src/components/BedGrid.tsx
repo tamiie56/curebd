@@ -1,6 +1,6 @@
 import { useCure } from '../context/CureContext'
 import type { Bed } from '../types'
-const color = { Available: 'border-green-300 bg-green-50', Occupied: 'border-red-300 bg-red-50', Cleaning: 'border-amber-300 bg-amber-50', Reserved: 'border-sky-300 bg-sky-50' }
+const color = { Available: 'border-green-300 bg-green-50', Occupied: 'border-red-300 bg-red-50', Dirty: 'border-amber-300 bg-amber-100', Cleaning: 'border-amber-300 bg-amber-50', Reserved: 'border-sky-300 bg-sky-50' }
 export default function BedGrid() {
   const { db, update } = useCure()
   return <div className="space-y-5">{(['General Ward', 'Cabin', 'ICU', 'Emergency'] as const).map(type => <section key={type}><h2 className="mb-2 font-bold">{type}</h2>

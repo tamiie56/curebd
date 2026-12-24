@@ -8,6 +8,8 @@ import Billing from './Billing'
 import Backup from '../../../components/Backup'
 import Theatre from './Theatre'
 import HR from './HR'
+import { Requests } from '../accounts/shared'
+import { collected } from '../../../billing'
 import BloodDesk from '../../../components/BloodDesk'
 import AmbulanceDispatch from '../../../components/AmbulanceDispatch'
 export default function Admin() {
@@ -17,20 +19,22 @@ export default function Admin() {
   if (page === 'billing') return <Billing />
   if (page === 'beds') return <BedGrid />
   if (page === 'hr') return <HR />
+  if (page === 'approvals') return <div className="space-y-4"><h1 className="text-2xl font-extrabold">Discount and refund approvals</h1><Requests decide /></div>
   if (page === 'ot') return <Theatre />
   if (page === 'blood-bank') return <BloodDesk />
   if (page === 'ambulance') return <AmbulanceDispatch />
   if (page === 'settings') return <div className="max-w-md space-y-4"><Backup /><div className="panel"><h1 className="text-2xl font-extrabold">Settings</h1><p className="my-3">This deletes every change saved in this browser.</p>
     <button className="btn !bg-red-600" onClick={() => { if (confirm('Reset all demo data?')) { reset(); switchRole('ADMIN') } }}>Reset Demo Data</button></div></div>
   // money received: what patients paid plus claims the partner has settled
-  const received = (i: typeof db.invoices[number]) => (i.paid ? i.amount : 0) + (i.claim?.status === 'SETTLED' ? i.claim.covered : 0)
+  const received = (i: typeof db.invoices[number]) => collected(db, i) + (i.claim?.status === 'SETTLED' ? i.claim.covered : 0)
   const paid = (word: string) => db.invoices.filter(i => i.title.startsWith(word)).reduce((s, i) => s + received(i), 0)
   const sales = db.orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + o.total, 0) + db.sales.reduce((s, x) => s + x.total, 0)
   const hospital = db.invoices.reduce((s, i) => s + received(i), 0)
   const bars = [['Consultation', paid('Consultation')], ['Lab', paid('Lab')], ['Admission', paid('Admission')], ['Pharmacy', sales]] as const
   const max = Math.max(1, ...bars.map(b => b[1]))
   const low = BLOOD_GROUPS.filter(g => usableUnits(db.bloodStock, g) < LOW_STOCK)
-  const alerts = ([[db.ambulance.filter(a => a.status === 'REQUESTED').length, 'ambulance call(s) waiting', '/admin/ambulance'],
+  const alerts = ([[db.approvals.filter(a => a.status === 'PENDING').length, 'discount or refund request(s) to approve', '/admin/approvals'],
+    [db.ambulance.filter(a => a.status === 'REQUESTED').length, 'ambulance call(s) waiting', '/admin/ambulance'],
     [db.bloodRequests.filter(r => r.status === 'PENDING').length, 'blood request(s) to approve', '/admin/blood-bank'],
     [low.length, `blood group(s) low: ${low.join(', ')}`, '/admin/blood-bank'],
     [db.surgeries.filter(s => s.date === today() && s.status !== 'POSTPONED').length, 'surgery(ies) today', '/admin/ot']] as const).filter(a => a[0] > 0)

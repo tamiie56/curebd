@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { useCure } from '../../../context/CureContext'
+import { roleLabel, useCure } from '../../../context/CureContext'
 import { seed } from '../../../data/seed'
 import type { Doctor, Role } from '../../../types'
+const MEMBER_ROLES: Role[] = ['NURSE', 'PHARMACIST', 'STAFF', 'RECEPTIONIST', 'ACCOUNTANT', 'HOUSEKEEPING']
 export default function Team() {
   const { db, update } = useCure()
   const [edit, setEdit] = useState<Doctor | null>(null)
@@ -35,9 +36,9 @@ export default function Team() {
     <ul className="panel divide-y">{db.doctors.map(d => <li key={d.id} className="flex flex-wrap justify-between gap-2 py-2"><span><b>{d.name}</b>, {d.specialty}, ৳{d.fee}</span>
       <span className="flex gap-3"><button onClick={() => setEdit(d)}>Edit</button><button className="text-red-600" onClick={() => removeDoctor(d)}>Delete</button></span></li>)}</ul>
     <form onSubmit={addStaff} className="panel grid gap-2 sm:grid-cols-4"><input name="name" required placeholder="Staff name" className="field" /><input name="email" type="email" required placeholder="Email" className="field" />
-      <select name="role" aria-label="Role" className="field"><option>NURSE</option><option>PHARMACIST</option><option>STAFF</option></select><button className="btn">Add member</button></form>
-    <ul className="panel divide-y">{db.users.filter(u => ['NURSE', 'PHARMACIST', 'STAFF'].includes(u.role)).map(u => <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+      <select name="role" aria-label="Role" className="field">{MEMBER_ROLES.map(r => <option key={r} value={r}>{roleLabel[r]}</option>)}</select><button className="btn">Add member</button></form>
+    <ul className="panel divide-y">{db.users.filter(u => MEMBER_ROLES.includes(u.role)).map(u => <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
       <input aria-label="Name" className="field !w-56" defaultValue={u.name} onBlur={e => { const name = e.target.value.trim(); if (name && name !== u.name) update(d => ({ users: d.users.map(x => x.id === u.id ? { ...x, name } : x) }), `Renamed ${name}`) }} />
-      <span>{u.role}, {u.email}</span>{seed.users.some(s => s.id === u.id) ? <span className="text-slate-500">Demo account</span> :
+      <span>{roleLabel[u.role]}, {u.email}</span>{seed.users.some(s => s.id === u.id) ? <span className="text-slate-500">Demo account</span> :
         <button className="text-red-600" onClick={() => confirm(`Delete ${u.name}?`) && update(d => ({ users: d.users.filter(x => x.id !== u.id) }), `Deleted ${u.name}`)}>Delete</button>}</li>)}</ul></div>
 }

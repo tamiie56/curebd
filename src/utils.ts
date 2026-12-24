@@ -29,6 +29,14 @@ export function otClash(s: Surgery, all: Surgery[]): string | null {
   }
   return null
 }
+export const nextToken = (all: Appointment[], doctorId: string, date: string) => Math.max(0, ...all.filter(a => a.doctorId === doctorId && a.date === date).map(a => a.token ?? 0)) + 1
+const ROOMS: Record<string, string> = { d1: '301', d2: '204', d3: '205', d4: '102', d5: '302', d6: '103', d7: '104' }
+export const roomOf = (d: Doctor) => d.room ?? ROOMS[d.id] ?? ''
+export const roomLabel = (d: Doctor) => roomOf(d) ? `Room ${roomOf(d)}, floor ${roomOf(d)[0]}` : 'Room not set'
+export const BED_RATE = { Ward: 800, Cabin: 3000, ICU: 9000 }
+export const stayDays = (since: string) => Math.max(1, Math.ceil((Date.parse(today()) - Date.parse(since)) / 864e5))
+export const timeOf = (at: string) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+export const dateTimeOf = (at: string) => new Date(at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 export function slots(doc: Doctor, date: string, taken: Appointment[]) {
   if (!date || date < today() || !doc.days.includes(new Date(date + 'T00:00').getDay())) return []
   const now = new Date(), min = date === today() ? now.getHours() * 60 + now.getMinutes() : -1
@@ -52,4 +60,9 @@ export function printCard(e: { currentTarget: Element }) {
   el.id = 'slip'
   window.addEventListener('afterprint', () => el.removeAttribute('id'), { once: true })
   window.print()
+}
+/** Reads a submitted form's fields; the form is left filled so a rejected entry can be fixed. */
+export function formData(e: { preventDefault(): void; currentTarget: HTMLFormElement }) {
+  e.preventDefault()
+  return Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, String(v).trim()])) as Record<string, string>
 }

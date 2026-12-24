@@ -1,4 +1,5 @@
 import type { Db } from './types'
+import { collected } from './billing'
 
 export function download(name: string, text: string, type: string) {
   const a = document.createElement('a')
@@ -24,7 +25,7 @@ export function datasets(db: Db): Record<'patients' | 'inventory' | 'appointment
     inventory: db.medicines,
     appointments: db.appointments.map(a => ({ ...a, patient: a.name ?? who(a.patientId), doctor: db.doctors.find(d => d.id === a.doctorId)?.name })),
     financial: [
-      ...db.invoices.map(i => ({ id: i.id, date: i.date, customer: who(i.patientId), title: i.title, amount: i.amount, paid: i.paid, partner: i.claim?.partner, policyId: i.claim?.policyId, covered: i.claim?.covered, claimStatus: i.claim?.status })),
+      ...db.invoices.map(i => ({ id: i.id, date: i.date, customer: who(i.patientId), title: i.title, amount: i.amount, discount: i.discount, collected: collected(db, i), paid: i.paid, partner: i.claim?.partner, policyId: i.claim?.policyId, covered: i.claim?.covered, claimStatus: i.claim?.status })),
       ...db.orders.filter(o => o.total && o.status !== 'CANCELLED').map(o => ({ id: o.id, date: o.date, customer: o.name, title: 'Pharmacy order', amount: o.total, paid: o.status === 'DELIVERED' })),
       ...db.sales.map(s => ({ id: s.id, date: new Date(s.date).toLocaleDateString('en-GB'), customer: 'Walk-in customer', title: 'Pharmacy counter sale', amount: s.total, paid: true }))] }
 }

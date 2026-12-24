@@ -2,15 +2,19 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { seed } from '../data/seed'
 import { notices } from './notify'
 import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, Role, User } from '../types'
-import { addDays, applyCover, coverFor, today, usableUnits, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
+import { addDays, applyCover, coverFor, today, usableUnits, nextToken, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
 
 export const KEY = 'curebd-db-v2'
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-const load = (): Db => {
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+export const load = (): Db => {
   try {
     const saved: Partial<Db> = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     return { ...seed, ...saved, prescriptions: [...(saved.prescriptions ?? []), ...seed.prescriptions.filter(s => !saved.prescriptions?.some(x => x.id === s.id))], medicines: !saved.medicines ? seed.medicines : saved.medicines.every(m => m.batch) ? saved.medicines
         : seed.medicines.map(m => ({ ...m, stock: saved.medicines!.find(x => x.id === m.id)?.stock ?? m.stock })),
+      // Demo accounts added by newer versions, so the role switcher keeps working on old saved data
+      users: [...(saved.users ?? []), ...seed.users.filter(s => !saved.users?.some(x => x.id === s.id))],
+      // Before Part 11 a freed bed was saved as 'Cleaning' with no cleaner: that is now 'Dirty'
+      beds: (saved.beds ?? seed.beds).map(b => b.status === 'Cleaning' && !b.cleaner ? { ...b, status: 'Dirty' as const } : b),
       // Keep demo patients that newer seed data refers to
       patients: [...(saved.patients ?? []), ...seed.patients.filter(s => !saved.patients?.some(x => x.id === s.id))],
       // Ambulance records saved before Part 8 used 'Requested' / 'Dispatched' and had no vehicle
@@ -18,11 +22,23 @@ const load = (): Db => {
       orders: (saved.orders ?? []).map(o => ({ ...o, status: o.status === 'Prescription review' ? 'PENDING' : o.status.toUpperCase() })) }
   } catch { return seed }
 }
+/** Records when a bed was vacated and when it became ready again, whichever screen changed it. */
+function stampBeds(a: Db, b: Db): Db {
+  if (a.beds === b.beds) return b
+  const at = new Date().toISOString()
+  return { ...b, beds: b.beds.map(bed => {
+    const old = a.beds.find(x => x.id === bed.id)
+    if (!old || old.status === bed.status) return bed
+    if (bed.status === 'Dirty') return { ...bed, dirtyAt: at, cleaner: undefined, readyAt: undefined }
+    if (bed.status === 'Cleaning') return bed
+    return { ...bed, cleaner: undefined, readyAt: bed.status === 'Available' && (old.status === 'Dirty' || old.status === 'Cleaning') ? at : undefined }
+  }) }
+}
 function useStore() {
   const [db, setRaw] = useState<Db>(load)
   // every change goes through here, so notifications follow from what changed
   const setDb = (change: (d: Db) => Db) => setRaw(d => {
-    const next = change(d), fresh = notices(d, next)
+    const next = stampBeds(d, change(d)), fresh = notices(d, next)
     return fresh.length ? { ...next, notices: [...fresh, ...next.notices].slice(0, 100) } : next
   })
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* storage full or blocked */ } }, [db])
@@ -52,10 +68,11 @@ function useStore() {
     if (qty >= stock) return d
     return { ...d, cart: [...d.cart.filter(c => c.medicineId !== medicineId), { medicineId, qty: qty + 1 }] }
   })
-  const book = (a: { doctorId: string; date: string; time: string; name: string; phone: string; mode?: 'video' }): Appointment | null => {
+  const book = (a: { doctorId: string; date: string; time: string; name: string; phone: string; mode?: 'video'; source?: 'Walk-in' | 'Phone'; patientId?: string }): Appointment | null => {
     if (db.appointments.some(x => x.status !== 'Cancelled' && x.doctorId === a.doctorId && x.date === a.date && x.time === a.time)) return null
-    const patientId = user?.role === 'PATIENT' ? user.id : uid()
-    const token = db.appointments.filter(x => x.doctorId === a.doctorId && x.date === a.date).length + 1
+    // a returning patient keeps one record: same phone and same name
+    const patientId = user?.role === 'PATIENT' ? user.id : a.patientId || (db.patients.find(p => p.phone === a.phone && p.name.toLowerCase() === a.name.toLowerCase())?.id ?? uid())
+    const token = nextToken(db.appointments, a.doctorId, a.date)
     const appt: Appointment = { ...a, id: uid(), patientId, token, status: 'Pending' }
     setDb(d => log({ ...d, appointments: [...d.appointments, appt],
       patients: d.patients.some(p => p.id === patientId) ? d.patients : [...d.patients, { id: patientId, name: a.name, phone: a.phone }] }, `${a.name} booked an appointment`))
@@ -160,7 +177,7 @@ function useStore() {
     if (unit && (target?.status !== 'Available' || d.admissions.some(a => a.patientId === c.patientId && !a.discharged))) return d
     return log({ ...d,
       erCases: d.erCases.map(x => x === c ? { ...x, status: unit ? 'ADMITTED' : 'DISCHARGED' } : x),
-      beds: d.beds.map(b => b.id === c.bed ? { ...b, status: 'Cleaning' } : b.id === unit ? { ...b, status: 'Occupied' } : b),
+      beds: d.beds.map(b => b.id === c.bed ? { ...b, status: 'Dirty' } : b.id === unit ? { ...b, status: 'Occupied' } : b),
       admissions: unit ? [...d.admissions, { id: `ad${Date.now()}`, patientId: c.patientId, unit, type: target!.type === 'ICU' ? 'ICU' : target!.type === 'Cabin' ? 'Cabin' : 'Ward', since: today() }] : d.admissions },
       unit ? `ER patient admitted to ${unit}` : 'ER patient discharged')
   })
@@ -171,4 +188,5 @@ export function CureProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={useStore()}>{children}</Ctx.Provider>
 }
 export const useCure = () => useContext(Ctx)!
-export const home: Record<Role, string> = { ADMIN: '/admin', DOCTOR: '/doctor', NURSE: '/nurse', STAFF: '/staff', PHARMACIST: '/pharmacy-admin', PATIENT: '/patient' }
+export const home: Record<Role, string> = { ADMIN: '/admin', DOCTOR: '/doctor', NURSE: '/nurse', STAFF: '/staff', PHARMACIST: '/pharmacy-admin', PATIENT: '/patient', RECEPTIONIST: '/receptionist', ACCOUNTANT: '/accounts', HOUSEKEEPING: '/housekeeping' }
+export const roleLabel: Record<Role, string> = { ADMIN: 'Admin', DOCTOR: 'Doctor', NURSE: 'Nurse', STAFF: 'Emergency and lab staff', PHARMACIST: 'Pharmacist', PATIENT: 'Patient', RECEPTIONIST: 'Front desk', ACCOUNTANT: 'Cashier and accounts', HOUSEKEEPING: 'Housekeeping' }

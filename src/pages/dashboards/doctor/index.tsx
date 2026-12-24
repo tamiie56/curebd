@@ -20,7 +20,7 @@ export default function Doctor() {
   const current = mine.find(a => a.id === open)
   if (current?.mode === 'video') return <CallRoom key={current.id} apptId={current.id} peer={name(current)} onEnd={() => setOpen('')}><Consult appt={current} onBack={() => setOpen('')} /></CallRoom>
   if (current) return <Consult key={current.id} appt={current} onBack={() => setOpen('')} />
-  const start = (a: Appointment) => { if (a.status !== 'Done') update(d => ({ appointments: d.appointments.map(x => x.id === a.id ? { ...x, status: 'In Consultation' as const } : x) }), 'Consultation started'); setOpen(a.id) }
+  const start = (a: Appointment) => { if (a.status !== 'Done') update(d => ({ appointments: d.appointments.map(x => x.id === a.id ? { ...x, status: 'In Consultation' as const } : x), calls: { ...d.calls, [a.doctorId]: a.id } }), 'Consultation started'); setOpen(a.id) }
   const row = (a: Appointment) => <li key={a.id} className="flex justify-between gap-2 py-2 text-sm"><span><b>{name(a)}</b><br />{a.date}, {a.time}{a.mode === 'video' && ', video'}</span><button className="text-primary" onClick={() => start(a)}>{a.status === 'Done' ? 'View' : 'Consult'}</button></li>
   const now = mine.filter(a => a.date === today())
   const alerts = db.alerts.filter(a => a.doctorId === user?.id && !a.seen)

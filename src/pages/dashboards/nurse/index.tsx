@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useCure } from '../../../context/CureContext'
 import { today } from '../../../utils'
+import TransportForm from '../../../components/TransportForm'
 const fields = [['bp', 'BP (120/80)'], ['pulse', 'Pulse (bpm)'], ['temp', 'Temp (°F)'], ['spo2', 'SpO2 (%)'], ['sugar', 'Sugar (mmol/L)']] as const
 const times = ['8:00 AM', '2:00 PM', '9:00 PM']
 export default function Nurse() {
@@ -18,6 +19,7 @@ export default function Nurse() {
       <input required name="text" aria-label="Reason" placeholder="Patient, bed and reason" className="field" /><button className="btn !bg-red-600">Send call alert</button>{sent && <p role="status" className="text-sm">Alert sent to {sent}.</p>}</form>
     <form className="panel space-y-2" onSubmit={e => { const { text } = read(e); update(d => ({ notes: [{ id: 'n' + Date.now(), at: stamp(), by: user?.name ?? '', text }, ...d.notes] }), 'Handover note added') }}>
       <textarea required name="text" aria-label="Handover note" placeholder="Shift handover note" className="field" /><button className="btn">Save note</button></form>
+    <TransportForm />
     {db.notes.map(n => <div key={n.id} className="panel text-sm"><p>{n.text}</p><p className="text-slate-500">{n.by}, {n.at}</p></div>)}</div>
   return <div className="space-y-4"><h1 className="text-2xl font-extrabold">Admitted patients</h1>{!active.length && <p className="panel">No patients are admitted.</p>}
     {active.map(a => { const rx = db.prescriptions.filter(r => r.patientId === a.patientId && r.items?.length).sort((x, y) => y.date.localeCompare(x.date))[0]
