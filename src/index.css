@@ -95,3 +95,6 @@ select:not([multiple]):not([size]) {
   padding-right: 2.5rem !important;
 }
 @media print { select:not([multiple]):not([size]) { background-image: none; } }
+
+/* space between a form label and its box */
+label > .field { margin-top: .375rem; }
