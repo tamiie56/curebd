@@ -84,3 +84,14 @@ body, header, aside, .panel, .field { transition: background-color .25s, color .
   .admin main .text-primary { color: var(--link); }
   .admin main [class*="from-primary"] { background: var(--solid); }
 }
+
+/* Dropdown arrow with space from the border, everywhere in the project */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem !important;
+}
+@media print { select:not([multiple]):not([size]) { background-image: none; } }
