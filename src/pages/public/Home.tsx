@@ -6,6 +6,7 @@ import { useCure } from '../../context/CureContext'
 import { nextSlot } from '../../utils'
 import { tk } from '../../components/ui'
 import AmbulanceModal from '../../components/AmbulanceModal'
+import FeedbackBox from '../../components/FeedbackBox'
 import Footer from '../../components/Footer'
 
 const departments = [['Cardiology', HeartPulse, 'Heart and blood pressure'], ['Neurology', Brain, 'Brain and nerves'], ['Pediatrics', Baby, 'Child health'], ['Orthopedics', Bone, 'Bones and joints'],
@@ -61,5 +62,5 @@ export default function Home() {
           <button className="btn" disabled={asked === n} onClick={() => { if (user?.role !== 'PATIENT') return go('/auth'); requestTest(n, p); setAsked(n) }}>{asked === n ? 'Requested' : 'Request test'}</button></div></div>)}</div></section>
       <section id="about"><h2 className={h2}>About CureBD</h2><p className="max-w-2xl text-slate-600">CureBD brings doctor visits, lab tests, admission and medicine into one record, so patients and hospital staff see the same information.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">{quotes.map(([t, w]) => <figure key={w} className="panel"><blockquote>“{t}”</blockquote><figcaption className="mt-3 text-sm text-slate-500">{w} (sample)</figcaption></figure>)}</div></section>
-    </div></main><Footer />{sos && <AmbulanceModal onClose={() => setSos(false)} />}</>
+    </div></main><FeedbackBox /><Footer />{sos && <AmbulanceModal onClose={() => setSos(false)} />}</>
 }

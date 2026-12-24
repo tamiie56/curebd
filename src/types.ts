@@ -43,7 +43,14 @@ export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Eme
 export interface Sale { id: string; date: string; lines: { name: string; qty: number; price: number }[]; total: number; received: number }
 export interface Notice { id: string; to: string; text: string; at: string; read: string[] }
 export interface Leave { id: string; userId: string; from: string; to: string; reason: string; status: 'Pending' | 'Approved' | 'Rejected' }
+export interface Supplier { id: string; company: string; contact: string; due: number }
+export interface PurchaseOrder { id: string; supplierId: string; kind: 'Medicine' | 'General'; item: string; qty: number; cost: number; status: 'ORDERED' | 'RECEIVED' }
+export interface Asset { id: string; name: string; warranty: string; lastService: string; nextDue: string; status: 'WORKING' | 'UNDER_REPAIR' | 'OUT_OF_SERVICE' }
+export interface Ticket { id: string; assetId: string; issue: string; by: string; at: string; done?: boolean }
+export interface Certificate { id: string; type: 'Birth' | 'Death' | 'Fitness' | 'Discharge'; at: string; by: string; data: Record<string, string> }
+export interface Feedback { id: string; name: string; kind: string; text: string; rating: number; department?: string; reply?: string; status: 'OPEN' | 'ASSIGNED' | 'RESOLVED' }
 export interface Db {
+  suppliers: Supplier[]; purchases: PurchaseOrder[]; general: Record<string, number>; assets: Asset[]; tickets: Ticket[]; certificates: Certificate[]; feedback: Feedback[]; rates: { hospital: number; lab: number }
   deliveries: Record<string, Delivery>; diets: Record<string, string>; meals: Record<string, boolean>
   notices: Notice[]; chats: { id: string; apptId: string; from: string; text: string }[]; leaves: Leave[]; attendance: Record<string, string>; roster: Record<string, string>; salaries: Record<string, number>
   sales: Sale[]

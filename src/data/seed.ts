@@ -60,7 +60,12 @@ export const seed: Db = {
   waste: [{ id: 'WS-DEMO1', date: today(), ward: 'ICU', category: 'Yellow', kg: 3.5, handler: 'Rokeya Begum', at: ago(120) }],
   transports: [{ id: 'TR-DEMO1', kind: 'Wheelchair', patient: 'Abdul Karim', from: 'Cabin 204', to: 'X-ray room', urgent: false, status: 'REQUESTED', by: 'Shirin Akter', at: ago(10) }],
   notices: [], chats: [], leaves: [], attendance: {}, roster: {}, salaries: {},
-  deliveries: {}, diets: { ad1: 'Diabetic' }, meals: {}, cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
+  suppliers: [{ id: 's1', company: 'Square Pharmaceuticals', contact: '01711-000111', due: 0 }, { id: 's2', company: 'Dhaka Surgical Supply', contact: '01811-000222', due: 4500 }], purchases: [],
+  general: { Syringes: 400, Gloves: 250, 'PPE kits': 40, 'Oxygen cylinders': 12 },
+  assets: [{ id: 'as1', name: 'Ventilator 1', warranty: '2028-03-01', lastService: '2026-10-01', nextDue: '2027-01-01', status: 'WORKING' }, { id: 'as2', name: 'X-Ray machine', warranty: '2027-06-15', lastService: '2026-06-10', nextDue: '2026-12-10', status: 'WORKING' },
+    { id: 'as3', name: 'ECG machine', warranty: '2027-01-20', lastService: '2026-11-05', nextDue: '2027-05-05', status: 'WORKING' }, { id: 'as4', name: 'Generator', warranty: '2026-08-01', lastService: '2026-09-12', nextDue: '2027-03-12', status: 'WORKING' },
+    { id: 'as5', name: 'ICU air conditioner', warranty: '2027-09-01', lastService: '2026-08-20', nextDue: '2027-02-20', status: 'WORKING' }, { id: 'as6', name: 'Elevator A', warranty: '2029-01-01', lastService: '2026-12-01', nextDue: '2027-01-01', status: 'WORKING' }],
+  tickets: [], certificates: [], feedback: [], rates: { hospital: 30, lab: 10 }, deliveries: {}, diets: { ad1: 'Diabetic' }, meals: {}, cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'DISPATCHED', vehicleId: 'v1' }],
   vehicles: [
     { id: 'v1', plate: 'Dhaka Metro Cha 11-2041', type: 'ICU Ambulance', driver: 'Jamal Uddin', phone: '01711-000001', status: 'ON_TRIP' },
