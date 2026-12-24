@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useCure } from '../../context/CureContext'
 import { tk } from '../../components/ui'
 export default function Pharmacy() {
   const { db, addToCart } = useCure()
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(useSearchParams()[0].get('q') ?? '')
   const list = db.medicines.filter(m => `${m.name} ${m.generic} ${m.brand} ${m.category}`.toLowerCase().includes(q.toLowerCase()))
   return <main className="mx-auto max-w-6xl px-4 py-8 pb-24">
     <h1 className="text-3xl font-extrabold">Online pharmacy</h1>

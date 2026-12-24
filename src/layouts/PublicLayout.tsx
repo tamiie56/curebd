@@ -1,13 +1,26 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import { ShoppingCart } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Menu, ChevronDown } from 'lucide-react'
 import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
+const links = [['Home', '/'], ['Doctors', '/#doctors'], ['Departments', '/#departments'], ['Lab Tests', '/#lab'], ['Pharmacy', '/pharmacy'], ['About', '/#about']]
 export default function PublicLayout() {
-  const { user, db } = useCure()
-  return <><header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-    <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"><Logo />
-      <div className="flex items-center gap-4 text-sm font-medium">
-        <NavLink to="/pharmacy" className="flex items-center gap-1"><ShoppingCart size={18} />Pharmacy ({db.cart.reduce((s, c) => s + c.qty, 0)})</NavLink>
-        <Link className="btn" to={user ? home[user.role] : '/auth'}>{user ? 'My panel' : 'Sign in'}</Link>
+  const { user, logout } = useCure()
+  const { pathname, hash, key } = useLocation()
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    setOpen(false)
+    if (hash) document.querySelector(hash)?.scrollIntoView(); else window.scrollTo(0, 0)
+  }, [pathname, hash, key])
+  return <><header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur-lg">
+    <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"><Logo />
+      <div className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:bg-transparent lg:p-0`}>
+        {links.map(([n, to]) => <Link key={n} to={to} className={n === 'Pharmacy' ? 'rounded-full bg-accent/15 px-3 py-1 font-bold text-green-800' : 'hover:text-primary'}>{n}</Link>)}</div>
+      <div className="flex items-center gap-2 text-sm font-bold">
+        {user ? <details key={pathname} className="relative"><summary className="flex cursor-pointer list-none items-center gap-1">{user.name.split(' ')[0]}<ChevronDown size={14} /></summary>
+          <div className="panel absolute right-0 mt-2 w-40 space-y-3 !p-4 shadow-lg"><Link className="block" to={home[user.role]}>My panel</Link><button className="text-red-600" onClick={logout}>Sign out</button></div></details>
+          : <Link to="/auth">Sign In</Link>}
+        <Link to="/book-appointment" className="btn !px-4">Book<span className="hidden sm:inline">&nbsp;Appointment</span></Link>
+        <button className="lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
       </div></nav></header><Outlet /></>
 }
