@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCure } from '../../../context/CureContext'
-import { Board, tk } from '../../../components/ui'
+import { tk } from '../../../components/ui'
+import BloodDesk from '../../../components/BloodDesk'
+import AmbulanceDispatch from '../../../components/AmbulanceDispatch'
+import Emergency from './Emergency'
 import BedGrid from '../../../components/BedGrid'
 import { slots, today } from '../../../utils'
 export default function Staff() {
@@ -36,12 +39,15 @@ export default function Staff() {
     const { result } = form(e)
     update(d => { const t = d.labTests.find(x => x.id === id)!; return { labTests: d.labTests.map(x => x.id === id ? { ...x, result, status: 'Ready' as const } : x), invoices: bill(d, t.patientId, `Lab: ${t.test}`, t.price) } }, 'Lab report ready')
   }
+  if (page === 'emergency') return <Emergency />
+  if (page === 'ambulance') return <AmbulanceDispatch />
+  if (page === 'blood-bank') return <BloodDesk />
   if (page === 'admissions') {
     const active = db.admissions.filter(a => !a.discharged)
     return <div className="space-y-5"><h1 className="text-2xl font-extrabold">Admission and discharge</h1>
       <form onSubmit={admit} className="panel flex flex-wrap gap-2">
         <select required name="patientId" aria-label="Patient" className="field !w-56"><option value="">Patient</option>{db.patients.filter(p => !active.some(a => a.patientId === p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        <select required name="unit" aria-label="Bed" className="field !w-56"><option value="">Available bed</option>{db.beds.filter(b => b.status === 'Available').map(b => <option key={b.id}>{b.id}</option>)}</select><button className="btn">Admit patient</button></form>
+        <select required name="unit" aria-label="Bed" className="field !w-56"><option value="">Available bed</option>{db.beds.filter(b => b.status === 'Available' && b.type !== 'Emergency').map(b => <option key={b.id}>{b.id}</option>)}</select><button className="btn">Admit patient</button></form>
       <ul className="panel divide-y">{active.map(a => <li key={a.id} className="flex justify-between py-2"><span>{patient(a.patientId)}, {a.unit}, since {a.since}</span><button className="text-red-600" onClick={() => discharge(a.id)}>Discharge</button></li>)}</ul><BedGrid /></div>
   }
   if (page === 'lab') return <div className="space-y-3"><h1 className="text-2xl font-extrabold">Diagnostic lab queue</h1>{db.labTests.map(t => <div key={t.id} className="panel"><p><b>{t.test}</b>, {patient(t.patientId)}, {tk(t.price)}, {t.status}</p>
@@ -53,5 +59,5 @@ export default function Staff() {
     <ul className="panel divide-y">{db.appointments.filter(a => a.date === date).map(a => <li key={a.id} className="flex flex-wrap justify-between gap-2 py-3"><span><b>Token {a.token ?? '-'}</b> {a.name ?? patient(a.patientId)}, {db.doctors.find(d => d.id === a.doctorId)?.name}, {a.time}</span>
       {a.status === 'Checked-in' ? <span className="font-bold text-green-800">Checked-in, waiting for doctor</span> : a.status === 'Done' || a.status === 'Cancelled' || a.status === 'In Consultation' ? <span>{a.status}</span> : <button className="btn" onClick={() => checkIn(a.id)}>Verify and check in</button>}</li>)}
       {!db.appointments.some(a => a.date === date) && <li>No appointments on this date.</li>}</ul>
-    <Board title="Ambulance requests" stats={[['Requests', db.ambulance.length]]} head={['Caller', 'Phone', 'Pickup', 'Status']} rows={db.ambulance.map(a => [a.caller, a.phone, a.pickup, a.status])} /></div>
+    <p className="panel flex flex-wrap justify-between gap-3"><span><b>{db.ambulance.filter(a => a.status === 'REQUESTED').length}</b> ambulance call(s) waiting for a driver</span><Link className="font-bold text-primary" to="/staff/ambulance">Open dispatch</Link></p></div>
 }

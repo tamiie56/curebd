@@ -14,12 +14,23 @@ export interface Medicine { id: string; name: string; generic: string; brand: st
 export interface CartItem { medicineId: string; qty: number }
 export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string; note?: string }
 export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean; date?: string }
-export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: string }
+export type AmbulanceType = 'ICU Ambulance' | 'AC' | 'Non-AC' | 'Freezer Van'
+export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: 'REQUESTED' | 'DISPATCHED' | 'COMPLETED'; want?: AmbulanceType; vehicleId?: string; at?: string }
+export interface Vehicle { id: string; plate: string; type: AmbulanceType; driver: string; phone: string; status: 'AVAILABLE' | 'ON_TRIP' | 'MAINTENANCE' }
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-'
+export interface BloodBatch { id: string; group: BloodGroup; units: number; collected: string; expiry: string; donorId?: string }
+export interface Donor { id: string; name: string; phone: string; group: BloodGroup; lastDonation?: string }
+export interface BloodRequest { id: string; patientId?: string; admissionId?: string; patientName: string; phone: string; group: BloodGroup; units: number; needBy: string; reason: string; status: 'PENDING' | 'APPROVED' | 'REJECTED'; at: string }
+export type SurgeryStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'POSTPONED'
+export interface Surgery { id: string; patientId: string; surgeonId: string; anesthetist: string; room: string; date: string; time: string; minutes: number; procedure: string; status: SurgeryStatus; checklist: string[]; preOpNote?: string; postOpNote?: string }
+export type Triage = 'RED' | 'YELLOW' | 'GREEN'
+export interface ErCase { id: string; patientId: string; complaint: string; priority: Triage; arrived: string; bp?: string; pulse?: string; spo2?: string; bed?: string; status: 'WAITING' | 'IN_TREATMENT' | 'ADMITTED' | 'DISCHARGED' }
 export interface AuditLog { id: string; at: string; text: string }
 export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency'; status: 'Available' | 'Occupied' | 'Cleaning' | 'Reserved' }
 export interface Sale { id: string; date: string; lines: { name: string; qty: number; price: number }[]; total: number; received: number }
 export interface Db {
   sales: Sale[]
+  vehicles: Vehicle[]; bloodStock: BloodBatch[]; donors: Donor[]; bloodRequests: BloodRequest[]; surgeries: Surgery[]; erCases: ErCase[]
   beds: Bed[]; vitals: Vital[]; given: string[]; notes: Note[]; alerts: Alert[]
   users: User[]; doctors: Doctor[]; patients: Patient[]; appointments: Appointment[]; prescriptions: Prescription[]
   admissions: Admission[]; labTests: LabTest[]; medicines: Medicine[]; cart: CartItem[]; orders: Order[]

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useCure } from '../../../context/CureContext'
 import RxSheet from '../../../components/RxSheet'
+import SurgeryHistory from '../../../components/SurgeryHistory'
 import { today } from '../../../utils'
 import type { Appointment, RxItem } from '../../../types'
 const tests = [['CBC', 500], ['Lipid profile', 1200], ['Blood sugar', 200], ['ECG', 400], ['Urine R/E', 250]] as const
@@ -32,6 +33,7 @@ export default function Consult({ appt, onBack }: { appt: Appointment; onBack: (
       <h2 className="font-bold">History</h2>{db.prescriptions.filter(r => r.patientId === appt.patientId).map(r => <p key={r.id}>{r.date}: {r.medicines}</p>)}
       {db.admissions.filter(a => a.patientId === appt.patientId).map(a => <p key={a.id}>Admitted {a.since}, {a.unit}</p>)}
       <h2 className="font-bold">Lab reports</h2>{db.labTests.filter(l => l.patientId === appt.patientId).map(l => <p key={l.id}>{l.test}: {l.result ?? l.status}</p>)}</section>
+    <SurgeryHistory patientId={appt.patientId} clinical />
     {saved ? <RxSheet rx={saved} /> : <section className="panel space-y-3"><h2 className="font-bold">New prescription</h2>
       <input className="field" aria-label="Search medicine" placeholder="Search medicine or generic" value={q} onChange={e => setQ(e.target.value)} />
       {found.map(m => <button key={m.id} className="block w-full rounded-lg p-2 text-left hover:bg-ice" onClick={() => { setItems([...items, { name: m.name, dose: '1+0+1', days: 7, meal: 'After meal' }]); setQ('') }}>{m.name} ({m.generic})</button>)}

@@ -37,7 +37,7 @@ export default function Home() {
   return <><main>
     <section className="bg-gradient-to-br from-white via-white to-primary/15"><div className="mx-auto max-w-6xl px-4 py-16">
       <h1 className="max-w-3xl text-4xl font-extrabold leading-tight md:text-6xl">Care that reaches you, from chamber to doorstep</h1>
-      <svg viewBox="0 0 600 60" aria-hidden className="my-4 w-full max-w-2xl fill-none stroke-accent" strokeWidth="3"><motion.path d="M0 30H180l15-20 20 40 18-48 20 38 12-10H600" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2 }} /></svg>
+      <svg viewBox="0 0 600 60" aria-hidden className="my-4 w-full max-w-2xl fill-none stroke-accent" strokeWidth="3"><motion.path d="M0 30H180l15-20 20 40 18-48 20 38 12-10H600" {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 } } as object)} transition={{ duration: 2 }} /></svg>
       <div className="relative max-w-xl"><Search size={18} className="absolute left-4 top-3.5 text-slate-400" />
         <input className="field !pl-11" aria-label="Search" placeholder="Search doctor, specialty or medicine" value={q} onChange={e => setQ(e.target.value)} />
         {q.trim() && <ul className="panel absolute inset-x-0 z-30 mt-1 !p-2 shadow-xl">{results.map(([n, s, to]) => <li key={to}><Link to={to} className="flex justify-between rounded-lg p-2 hover:bg-ice"><b>{n}</b><span className="text-slate-500">{s}</span></Link></li>)}

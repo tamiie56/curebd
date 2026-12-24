@@ -1,8 +1,13 @@
-import type { Bed, Db, Role, Medicine } from '../types'
+import type { Bed, BloodBatch, BloodGroup, Db, Role, Medicine } from '../types'
+import { addDays, today, SHELF_DAYS } from '../utils'
 const user = (id: string, name: string, role: Role) => ({ id, name, role, email: `${role.toLowerCase()}@curebd.com`, password: 'demo123' })
 const med = (id: string, name: string, generic: string, brand: string, category: string, price: number, stock: number, rx = false, pack = '10 tablets'): Medicine =>
   ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx, pack, batch: 'B26-' + id.toUpperCase(), cost: Math.round(price * 0.8),
     expiry: ({ m2: '2027-02-15', m6: '2027-01-31' } as Record<string, string>)[id] ?? '2028-06-30' })
+const batch = (id: string, group: BloodGroup, units: number, age: number): BloodBatch =>
+  ({ id, group, units, collected: addDays(today(), -age), expiry: addDays(today(), SHELF_DAYS - age) })
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString()
+
 export const seed: Db = {
   users: [user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT')],
@@ -14,7 +19,7 @@ export const seed: Db = {
     { id: 'd5', name: 'Dr. Nasrin Chowdhury', specialty: 'Neurology', chamber: 'Sun–Wed, 5–8 PM, Gulshan', fee: 1500, rating: 4.8, degree: 'MBBS, MD', days: [0, 1, 2, 3], from: 17, to: 20 },
     { id: 'd6', name: 'Dr. Sajid Karim', specialty: 'Orthopedics', chamber: 'Sat–Tue, 3–7 PM, Sylhet', fee: 900, rating: 4.6, degree: 'MBBS, MS', days: [6, 0, 1, 2], from: 15, to: 19 },
     { id: 'd7', name: 'Dr. Tasnim Alam', specialty: 'Dental', chamber: 'Sat–Thu, 11 AM–3 PM, Banani', fee: 600, rating: 4.7, degree: 'BDS, FCPS', days: [6, 0, 1, 2, 3, 4], from: 11, to: 15 }],
-  patients: [{ id: 'p1', name: 'Nusrat Jahan', age: 29, blood: 'B+' }, { id: 'p2', name: 'Abdul Karim', age: 61, blood: 'O+', allergies: 'Penicillin' }],
+  patients: [{ id: 'p1', name: 'Nusrat Jahan', age: 29, blood: 'B+' }, { id: 'p2', name: 'Abdul Karim', age: 61, blood: 'O+', allergies: 'Penicillin' }, { id: 'p3', name: 'Rafiqul Islam', age: 54, blood: 'A+' }],
   appointments: [{ id: 'a1', patientId: 'p1', doctorId: 'd1', date: '2026-12-27', time: '5:30 PM', status: 'Confirmed' },
     { id: 'a2', patientId: 'p2', doctorId: 'd2', date: '2026-12-28', time: '4:15 PM', status: 'Pending' }],
   prescriptions: [{ id: 'rx1', patientId: 'p1', doctorId: 'd1', date: '2026-12-20', medicines: 'Napa 500mg 1+0+1', advice: 'Rest, drink water' },
@@ -43,6 +48,18 @@ export const seed: Db = {
   vitals: [], given: [], notes: [], alerts: [],
   sales: [],
   cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
-  ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'Dispatched' }],
+  ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'DISPATCHED', vehicleId: 'v1' }],
+  vehicles: [
+    { id: 'v1', plate: 'Dhaka Metro Cha 11-2041', type: 'ICU Ambulance', driver: 'Jamal Uddin', phone: '01711-000001', status: 'ON_TRIP' },
+    { id: 'v2', plate: 'Dhaka Metro Cha 11-3178', type: 'AC', driver: 'Sohel Rana', phone: '01711-000002', status: 'AVAILABLE' },
+    { id: 'v3', plate: 'Dhaka Metro Cha 13-0925', type: 'Non-AC', driver: 'Babul Mia', phone: '01711-000003', status: 'AVAILABLE' },
+    { id: 'v4', plate: 'Dhaka Metro Cha 15-4410', type: 'Freezer Van', driver: 'Kamrul Hasan', phone: '01711-000004', status: 'MAINTENANCE' }],
+  bloodStock: [batch('b1', 'A+', 8, 6), batch('b2', 'A-', 2, 12), batch('b3', 'B+', 5, 30), batch('b4', 'B+', 6, 4), batch('b5', 'B-', 1, 20),
+    batch('b6', 'AB+', 4, 9), batch('b7', 'O+', 10, 3), batch('b8', 'O+', 2, 37), batch('b9', 'O-', 2, 31)],
+  donors: [{ id: 'dn1', name: 'Arif Hossain', phone: '01811000001', group: 'O-' }, { id: 'dn2', name: 'Mitu Akter', phone: '01811000002', group: 'B+' }],
+  bloodRequests: [{ id: 'BR-DEMO1', patientId: 'p2', admissionId: 'ad1', patientName: 'Abdul Karim', phone: '01700000000', group: 'O+', units: 2, needBy: today(), reason: 'Low haemoglobin', status: 'PENDING', at: ago(40) }],
+  surgeries: [{ id: 'ot1', patientId: 'p2', surgeonId: 'd6', anesthetist: 'Dr. Mehnaz Karim', room: 'OT 1', date: addDays(today(), 1), time: '10:00', minutes: 90, procedure: 'Hernia repair', status: 'SCHEDULED', checklist: ['Consent form signed'] }],
+  erCases: [{ id: 'er1', patientId: 'p3', complaint: 'Chest pain, sweating', priority: 'RED', arrived: ago(6), bp: '160/100', pulse: '112', spo2: '93', status: 'WAITING' },
+    { id: 'er2', patientId: 'p1', complaint: 'Deep cut on left hand', priority: 'YELLOW', arrived: ago(18), status: 'WAITING' }],
   logs: [], sessionId: null,
 }

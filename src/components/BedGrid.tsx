@@ -6,8 +6,10 @@ export default function BedGrid() {
   return <div className="space-y-5">{(['General Ward', 'Cabin', 'ICU', 'Emergency'] as const).map(type => <section key={type}><h2 className="mb-2 font-bold">{type}</h2>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{db.beds.filter(b => b.type === type).map(b => {
       const a = db.admissions.find(x => x.unit === b.id && !x.discharged)
+      const er = db.erCases.find(c => c.bed === b.id && c.status === 'IN_TREATMENT')
+      const occupant = db.patients.find(p => p.id === (a ?? er)?.patientId)?.name
       return <div key={b.id} className={`rounded-xl border p-3 text-sm ${color[b.status]}`}><b>{b.id}</b>
-        {a ? <p>Occupied: {db.patients.find(p => p.id === a.patientId)?.name}</p> :
+        {a || er ? <p>Occupied: {occupant}</p> :
           <select aria-label={`Status of ${b.id}`} className="mt-1 w-full rounded bg-white p-1" value={b.status} onChange={e => update(d => ({ beds: d.beds.map(x => x.id === b.id ? { ...x, status: e.target.value as Bed['status'] } : x) }), `${b.id} marked ${e.target.value}`)}>
             {Object.keys(color).filter(s => s !== 'Occupied' || b.status === s).map(s => <option key={s}>{s}</option>)}</select>}</div>
     })}</div></section>)}</div>

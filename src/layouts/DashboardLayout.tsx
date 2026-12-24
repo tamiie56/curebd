@@ -8,8 +8,8 @@ const menus: Partial<Record<Role, [string, string][]>> = {
   NURSE: [['Patients', '/nurse'], ['Handover', '/nurse/handover']],
   PHARMACIST: [['Dashboard', '/pharmacy-admin'], ['Inventory', '/pharmacy-admin/inventory'], ['Orders', '/pharmacy-admin/orders'], ['POS', '/pharmacy-admin/pos']],
   PATIENT: [['Overview', '/patient'], ['Appointments', '/patient/appointments'], ['Records', '/patient/records'], ['Orders', '/patient/orders'], ['Profile', '/patient/profile']],
-  ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['Beds', '/admin/beds'], ['Billing', '/admin/billing'], ['Settings', '/admin/settings']],
-  STAFF: [['Queue', '/staff'], ['Admissions', '/staff/admissions'], ['Lab', '/staff/lab']] }
+  ADMIN: [['Dashboard', '/admin'], ['Team', '/admin/team'], ['Beds', '/admin/beds'], ['Operation theatre', '/admin/ot'], ['Blood bank', '/admin/blood-bank'], ['Ambulance', '/admin/ambulance'], ['Billing', '/admin/billing'], ['Settings', '/admin/settings']],
+  STAFF: [['Queue', '/staff'], ['Emergency', '/staff/emergency'], ['Ambulance', '/staff/ambulance'], ['Blood bank', '/staff/blood-bank'], ['Admissions', '/staff/admissions'], ['Lab', '/staff/lab']] }
 export default function DashboardLayout({ role }: { role: Role }) {
   const { user, logout } = useCure()
   const go = useNavigate()

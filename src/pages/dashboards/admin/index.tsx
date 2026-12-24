@@ -1,16 +1,22 @@
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
 import BedGrid from '../../../components/BedGrid'
-import { today } from '../../../utils'
+import { today, usableUnits, BLOOD_GROUPS, LOW_STOCK } from '../../../utils'
 import Team from './Team'
 import Billing from './Billing'
+import Theatre from './Theatre'
+import BloodDesk from '../../../components/BloodDesk'
+import AmbulanceDispatch from '../../../components/AmbulanceDispatch'
 export default function Admin() {
   const { db, reset, switchRole } = useCure()
   const page = useLocation().pathname.split('/')[2]
   if (page === 'team') return <Team />
   if (page === 'billing') return <Billing />
   if (page === 'beds') return <BedGrid />
+  if (page === 'ot') return <Theatre />
+  if (page === 'blood-bank') return <BloodDesk />
+  if (page === 'ambulance') return <AmbulanceDispatch />
   if (page === 'settings') return <div className="panel max-w-md"><h1 className="text-2xl font-extrabold">Settings</h1><p className="my-3">This deletes every change saved in this browser.</p>
     <button className="btn !bg-red-600" onClick={() => { if (confirm('Reset all demo data?')) { reset(); switchRole('ADMIN') } }}>Reset Demo Data</button></div>
   const paid = (word: string) => db.invoices.filter(i => i.paid && i.title.startsWith(word)).reduce((s, i) => s + i.amount, 0)
@@ -18,7 +24,13 @@ export default function Admin() {
   const hospital = db.invoices.filter(i => i.paid).reduce((s, i) => s + i.amount, 0)
   const bars = [['Consultation', paid('Consultation')], ['Lab', paid('Lab')], ['Admission', paid('Admission')], ['Pharmacy', sales]] as const
   const max = Math.max(1, ...bars.map(b => b[1]))
+  const low = BLOOD_GROUPS.filter(g => usableUnits(db.bloodStock, g) < LOW_STOCK)
+  const alerts = ([[db.ambulance.filter(a => a.status === 'REQUESTED').length, 'ambulance call(s) waiting', '/admin/ambulance'],
+    [db.bloodRequests.filter(r => r.status === 'PENDING').length, 'blood request(s) to approve', '/admin/blood-bank'],
+    [low.length, `blood group(s) low: ${low.join(', ')}`, '/admin/blood-bank'],
+    [db.surgeries.filter(s => s.date === today() && s.status !== 'POSTPONED').length, 'surgery(ies) today', '/admin/ot']] as const).filter(a => a[0] > 0)
   return <div className="space-y-5"><h1 className="text-2xl font-extrabold">Executive dashboard</h1>
+    {alerts.length > 0 && <section className="panel flex flex-wrap items-center gap-x-6 gap-y-2 !border-red-300 text-sm"><h2 className="font-bold">Needs attention</h2>{alerts.map(([n, text, to]) => <Link key={text} to={to} className="hover:text-primary"><b>{n}</b> {text}</Link>)}</section>}
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">{[['Today’s appointments', db.appointments.filter(a => a.date === today() && a.status !== 'Cancelled').length], ['Admitted patients', db.admissions.filter(a => !a.discharged).length], ['Available beds', db.beds.filter(b => b.status === 'Available').length], ['Pharmacy sales', tk(sales)], ['Total revenue', tk(hospital + sales)]].map(([k, v]) =>
       <div key={k} className="panel"><dt className="text-sm text-slate-500">{k}</dt><dd className="text-2xl font-extrabold">{v}</dd></div>)}</dl>
     <section className="panel space-y-3"><h2 className="font-bold">Revenue by source</h2>{bars.map(([k, v]) => <div key={k} className="grid grid-cols-[7rem_1fr_5rem] items-center gap-3 text-sm"><span>{k}</span>

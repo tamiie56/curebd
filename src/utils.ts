@@ -1,6 +1,28 @@
-import type { Doctor, Appointment } from './types'
+import type { Doctor, Appointment, BloodBatch, BloodGroup, Surgery } from './types'
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const today = () => iso(new Date())
+export const addDays = (date: string, n: number) => { const d = new Date(date + 'T00:00'); d.setDate(d.getDate() + n); return iso(d) }
+
+export const BLOOD_GROUPS: BloodGroup[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+export const LOW_STOCK = 3 // fewer usable units than this raises an alert
+export const SHELF_DAYS = 35 // whole blood in CPDA-1
+export const DONOR_GAP_DAYS = 90
+export const usableUnits = (stock: BloodBatch[], group: BloodGroup) => stock.filter(b => b.group === group && b.expiry >= today()).reduce((s, b) => s + b.units, 0)
+
+export const OT_ROOMS = ['OT 1', 'OT 2', 'OT 3']
+export const PRE_OP = ['Consent form signed', 'Fasting confirmed', 'Allergies reviewed', 'Anaesthesia assessment done', 'Blood arranged or not needed', 'Surgical site marked']
+const minutesOf = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m }
+/** Why this surgery cannot take its slot, or null when the slot is free. */
+export function otClash(s: Surgery, all: Surgery[]): string | null {
+  const start = minutesOf(s.time), end = start + s.minutes
+  for (const o of all) {
+    if (o.id === s.id || o.date !== s.date || (o.status !== 'SCHEDULED' && o.status !== 'IN_PROGRESS')) continue
+    if (start >= minutesOf(o.time) + o.minutes || minutesOf(o.time) >= end) continue
+    const who = o.room === s.room ? s.room : o.surgeonId === s.surgeonId ? 'The surgeon' : o.anesthetist.toLowerCase() === s.anesthetist.toLowerCase() ? 'The anaesthetist' : o.patientId === s.patientId ? 'The patient' : null
+    if (who) return `${who} is already booked at ${o.time} for ${o.procedure}.`
+  }
+  return null
+}
 export function slots(doc: Doctor, date: string, taken: Appointment[]) {
   if (!date || date < today() || !doc.days.includes(new Date(date + 'T00:00').getDay())) return []
   const now = new Date(), min = date === today() ? now.getHours() * 60 + now.getMinutes() : -1

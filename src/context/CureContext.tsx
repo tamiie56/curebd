@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { seed } from '../data/seed'
-import type { Appointment, Db, Order, Role, User } from '../types'
+import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, Role, User } from '../types'
+import { addDays, today, usableUnits, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
 
 const KEY = 'curebd-db-v2'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
@@ -9,6 +10,10 @@ const load = (): Db => {
     const saved: Partial<Db> = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     return { ...seed, ...saved, prescriptions: [...(saved.prescriptions ?? []), ...seed.prescriptions.filter(s => !saved.prescriptions?.some(x => x.id === s.id))], medicines: !saved.medicines ? seed.medicines : saved.medicines.every(m => m.batch) ? saved.medicines
         : seed.medicines.map(m => ({ ...m, stock: saved.medicines!.find(x => x.id === m.id)?.stock ?? m.stock })),
+      // Keep demo patients that newer seed data refers to
+      patients: [...(saved.patients ?? []), ...seed.patients.filter(s => !saved.patients?.some(x => x.id === s.id))],
+      // Ambulance records saved before Part 8 used 'Requested' / 'Dispatched' and had no vehicle
+      ambulance: (saved.ambulance ?? seed.ambulance).map(a => ({ ...a, status: a.status.toUpperCase() as Db['ambulance'][number]['status'], vehicleId: a.vehicleId ?? (a.id === 'am1' ? 'v1' : undefined) })),
       orders: (saved.orders ?? []).map(o => ({ ...o, status: o.status === 'Prescription review' ? 'PENDING' : o.status.toUpperCase() })) }
   } catch { return seed }
 }
@@ -50,8 +55,8 @@ function useStore() {
       patients: d.patients.some(p => p.id === patientId) ? d.patients : [...d.patients, { id: patientId, name: a.name, phone: a.phone }] }, `${a.name} booked an appointment`))
     return appt
   }
-  const requestAmbulance = (caller: string, phone: string, pickup: string) =>
-    setDb(d => log({ ...d, ambulance: [{ id: uid(), caller, phone, pickup, status: 'Requested' }, ...d.ambulance] }, `Ambulance requested by ${caller}`))
+  const requestAmbulance = (caller: string, phone: string, pickup: string, want?: AmbulanceType) =>
+    setDb(d => log({ ...d, ambulance: [{ id: uid(), caller, phone, pickup, want, status: 'REQUESTED', at: new Date().toISOString() }, ...d.ambulance] }, `Ambulance requested by ${caller}`))
   const requestTest = (test: string, price: number) =>
     setDb(d => ({ ...d, labTests: [...d.labTests, { id: uid(), patientId: d.sessionId!, test, price, status: 'Pending' }] }))
   const setQty = (medicineId: string, qty: number) => setDb(d => {
@@ -74,7 +79,86 @@ function useStore() {
   const bill = (d: Db, patientId: string, title: string, amount: number) =>
     [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, amount, paid: false, date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
   const reset = () => setDb(seed)
-  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, update, bill, reset }
+
+  // Ambulance dispatch
+  const dispatch = (requestId: string, vehicleId: string) => setDb(d => {
+    const r = d.ambulance.find(x => x.id === requestId), v = d.vehicles.find(x => x.id === vehicleId)
+    if (r?.status !== 'REQUESTED' || v?.status !== 'AVAILABLE') return d
+    return log({ ...d, ambulance: d.ambulance.map(x => x === r ? { ...x, vehicleId, status: 'DISPATCHED' } : x),
+      vehicles: d.vehicles.map(x => x === v ? { ...x, status: 'ON_TRIP' } : x) }, `${v.driver} dispatched to ${r.pickup}`)
+  })
+  const completeTrip = (requestId: string) => setDb(d => {
+    const r = d.ambulance.find(x => x.id === requestId)
+    if (r?.status !== 'DISPATCHED') return d
+    return log({ ...d, ambulance: d.ambulance.map(x => x === r ? { ...x, status: 'COMPLETED' } : x),
+      vehicles: d.vehicles.map(x => x.id === r.vehicleId ? { ...x, status: 'AVAILABLE' } : x) }, `Ambulance trip for ${r.caller} completed`)
+  })
+
+  // Blood bank
+  const registerDonor = (info: Omit<Donor, 'id'>): boolean => {
+    if (db.donors.some(x => x.phone === info.phone)) return false
+    setDb(d => log({ ...d, donors: [{ ...info, id: uid() }, ...d.donors] }, `Donor registered: ${info.name}`))
+    return true
+  }
+  const requestBlood = (info: Pick<BloodRequest, 'patientId' | 'patientName' | 'phone' | 'group' | 'units' | 'needBy' | 'reason'>): string => {
+    const id = 'BR-' + uid().slice(-6).toUpperCase()
+    const patientId = info.patientId || (user?.role === 'PATIENT' ? user.id : undefined)
+    setDb(d => log({ ...d, bloodRequests: [{ ...info, id, patientId, admissionId: d.admissions.find(a => a.patientId === patientId && !a.discharged)?.id,
+      status: 'PENDING', at: new Date().toISOString() }, ...d.bloodRequests] }, `Blood request ${id}: ${info.units} unit(s) ${info.group}`))
+    return id
+  }
+  const decideBlood = (id: string, approve: boolean) => setDb(d => {
+    const r = d.bloodRequests.find(x => x.id === id)
+    if (r?.status !== 'PENDING' || (approve && usableUnits(d.bloodStock, r.group) < r.units)) return d
+    let need = approve ? r.units : 0
+    // Issue the units that expire soonest first; expired units are never issued
+    const taken = new Map<string, number>()
+    for (const b of d.bloodStock.filter(x => x.group === r.group && x.expiry >= today()).sort((a, b) => a.expiry.localeCompare(b.expiry))) {
+      const n = Math.min(need, b.units)
+      taken.set(b.id, n)
+      need -= n
+    }
+    return log({ ...d, bloodStock: d.bloodStock.map(b => ({ ...b, units: b.units - (taken.get(b.id) ?? 0) })).filter(b => b.units > 0),
+      bloodRequests: d.bloodRequests.map(x => x === r ? { ...x, status: approve ? 'APPROVED' : 'REJECTED' } : x) }, `Blood request ${id} ${approve ? 'approved' : 'rejected'}`)
+  })
+  /** Returns why the donation cannot be logged, or null once it is saved. */
+  const logDonation = (donorId: string, collected: string): string | null => {
+    const donor = db.donors.find(x => x.id === donorId)
+    if (!donor) return 'Choose a registered donor.'
+    if (collected > today()) return 'Collection date cannot be in the future.'
+    if (donor.lastDonation && collected < addDays(donor.lastDonation, DONOR_GAP_DAYS))
+      return `${donor.name} donated on ${donor.lastDonation} and is eligible again from ${addDays(donor.lastDonation, DONOR_GAP_DAYS)}.`
+    setDb(d => log({ ...d, donors: d.donors.map(x => x.id === donorId ? { ...x, lastDonation: collected } : x),
+      bloodStock: [...d.bloodStock, { id: uid(), group: donor.group, units: 1, collected, expiry: addDays(collected, SHELF_DAYS), donorId }] }, `${donor.group} donation from ${donor.name}`))
+    return null
+  }
+
+  // Emergency room
+  const erIntake = (info: Pick<ErCase, 'complaint' | 'priority' | 'bp' | 'pulse' | 'spo2'> & { patientId?: string; name: string; age?: number; phone?: string }) => {
+    const { patientId, name, age, phone, ...rest } = info
+    const pid = patientId || uid()
+    setDb(d => log({ ...d, patients: patientId ? d.patients : [...d.patients, { id: pid, name, age, phone }],
+      erCases: [...d.erCases, { ...rest, id: uid(), patientId: pid, arrived: new Date().toISOString(), status: 'WAITING' }] }, `ER intake (${info.priority})`))
+  }
+  const erTreat = (caseId: string, bed: string) => setDb(d => {
+    const c = d.erCases.find(x => x.id === caseId)
+    if (c?.status !== 'WAITING' || d.beds.find(b => b.id === bed)?.status !== 'Available') return d
+    return log({ ...d, erCases: d.erCases.map(x => x === c ? { ...x, bed, status: 'IN_TREATMENT' } : x),
+      beds: d.beds.map(b => b.id === bed ? { ...b, status: 'Occupied' } : b) }, `ER treatment started in ${bed}`)
+  })
+  /** Discharges from the ER, or admits to an inpatient bed when a unit is given. */
+  const erClose = (caseId: string, unit?: string) => setDb(d => {
+    const c = d.erCases.find(x => x.id === caseId)
+    if (!c || c.status === 'ADMITTED' || c.status === 'DISCHARGED') return d
+    const target = d.beds.find(b => b.id === unit)
+    if (unit && (target?.status !== 'Available' || d.admissions.some(a => a.patientId === c.patientId && !a.discharged))) return d
+    return log({ ...d,
+      erCases: d.erCases.map(x => x === c ? { ...x, status: unit ? 'ADMITTED' : 'DISCHARGED' } : x),
+      beds: d.beds.map(b => b.id === c.bed ? { ...b, status: 'Cleaning' } : b.id === unit ? { ...b, status: 'Occupied' } : b),
+      admissions: unit ? [...d.admissions, { id: `ad${Date.now()}`, patientId: c.patientId, unit, type: target!.type === 'ICU' ? 'ICU' : target!.type === 'Cabin' ? 'Cabin' : 'Ward', since: today() }] : d.admissions },
+      unit ? `ER patient admitted to ${unit}` : 'ER patient discharged')
+  })
+  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, update, bill, reset, dispatch, completeTrip, registerDonor, requestBlood, decideBlood, logDonation, erIntake, erTreat, erClose }
 }
 const Ctx = createContext<ReturnType<typeof useStore> | null>(null)
 export function CureProvider({ children }: { children: ReactNode }) {
