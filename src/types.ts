@@ -2,17 +2,19 @@ export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATI
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
 export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string }
 export interface Patient { id: string; name: string; age?: number; blood?: string; phone?: string }
-export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Done'; token?: number; name?: string; phone?: string }
+export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Checked-in' | 'Done'; token?: number; name?: string; phone?: string }
 export interface Prescription { id: string; patientId: string; doctorId: string; date: string; medicines: string; advice: string }
-export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string }
-export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready' }
+export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string; discharged?: string }
+export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string }
 export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string }
 export interface CartItem { medicineId: string; qty: number }
 export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string }
-export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean }
+export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean; date?: string }
 export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: string }
 export interface AuditLog { id: string; at: string; text: string }
+export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency'; status: 'Available' | 'Occupied' | 'Cleaning' | 'Reserved' }
 export interface Db {
+  beds: Bed[]
   users: User[]; doctors: Doctor[]; patients: Patient[]; appointments: Appointment[]; prescriptions: Prescription[]
   admissions: Admission[]; labTests: LabTest[]; medicines: Medicine[]; cart: CartItem[]; orders: Order[]
   invoices: Invoice[]; ambulance: Ambulance[]; logs: AuditLog[]; sessionId: string | null

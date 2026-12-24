@@ -7,4 +7,5 @@ body { @apply bg-ice text-ink font-sans antialiased; }
 }
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 5rem; }
+@page { size: A4; margin: 16mm; }
 @media print { body * { visibility: hidden; } #slip, #slip * { visibility: visible; } #slip { position: absolute; inset: 0 0 auto 0; } }

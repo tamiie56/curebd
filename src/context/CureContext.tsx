@@ -68,8 +68,11 @@ function useStore() {
     return id
   }
   const setOrderStatus = (id: string, status: string) => setDb(d => ({ ...d, orders: d.orders.map(o => o.id === id ? { ...o, status } : o) }))
+  const update = (change: (d: Db) => Partial<Db>, message: string) => setDb(d => log({ ...d, ...change(d) }, message))
+  const bill = (d: Db, patientId: string, title: string, amount: number) =>
+    [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, amount, paid: false, date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
   const reset = () => setDb(seed)
-  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, reset }
+  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, update, bill, reset }
 }
 const Ctx = createContext<ReturnType<typeof useStore> | null>(null)
 export function CureProvider({ children }: { children: ReactNode }) {
