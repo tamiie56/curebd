@@ -14,7 +14,7 @@ export default function Admin() {
   if (page === 'settings') return <div className="panel max-w-md"><h1 className="text-2xl font-extrabold">Settings</h1><p className="my-3">This deletes every change saved in this browser.</p>
     <button className="btn !bg-red-600" onClick={() => { if (confirm('Reset all demo data?')) { reset(); switchRole('ADMIN') } }}>Reset Demo Data</button></div>
   const paid = (word: string) => db.invoices.filter(i => i.paid && i.title.startsWith(word)).reduce((s, i) => s + i.amount, 0)
-  const sales = db.orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0)
+  const sales = db.orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + o.total, 0) + db.sales.reduce((s, x) => s + x.total, 0)
   const hospital = db.invoices.filter(i => i.paid).reduce((s, i) => s + i.amount, 0)
   const bars = [['Consultation', paid('Consultation')], ['Lab', paid('Lab')], ['Admission', paid('Admission')], ['Pharmacy', sales]] as const
   const max = Math.max(1, ...bars.map(b => b[1]))

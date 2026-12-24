@@ -9,3 +9,4 @@ html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 5rem; }
 @page { size: A4; margin: 16mm; }
 @media print { body * { visibility: hidden; } #slip, #slip * { visibility: visible; } #slip { position: absolute; inset: 0 0 auto 0; } }
+.thermal { max-width: 72mm; font-family: monospace; font-size: 12px; }

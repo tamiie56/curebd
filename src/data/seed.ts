@@ -1,7 +1,8 @@
 import type { Bed, Db, Role, Medicine } from '../types'
 const user = (id: string, name: string, role: Role) => ({ id, name, role, email: `${role.toLowerCase()}@curebd.com`, password: 'demo123' })
 const med = (id: string, name: string, generic: string, brand: string, category: string, price: number, stock: number, rx = false, pack = '10 tablets'): Medicine =>
-  ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx, pack })
+  ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx, pack, batch: 'B26-' + id.toUpperCase(), cost: Math.round(price * 0.8),
+    expiry: ({ m2: '2027-02-15', m6: '2027-01-31' } as Record<string, string>)[id] ?? '2028-06-30' })
 export const seed: Db = {
   users: [user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT')],
@@ -40,6 +41,7 @@ export const seed: Db = {
   beds: ([['General Ward', 'Ward', 8], ['Cabin', 'Cabin', 6], ['ICU', 'ICU', 4], ['Emergency', 'ER', 4]] as const).flatMap(([type, p, n]) =>
     Array.from({ length: n }, (_, i): Bed => { const id = `${p} ${type === 'Cabin' ? 201 + i : i + 1}`; return { id, type, status: id === 'Cabin 204' ? 'Occupied' : i === 1 ? 'Cleaning' : i === 2 ? 'Reserved' : 'Available' } })),
   vitals: [], given: [], notes: [], alerts: [],
+  sales: [],
   cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'Dispatched' }],
   logs: [], sessionId: null,

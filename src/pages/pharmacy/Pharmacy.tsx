@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, ShoppingCart, Upload, X } from 'lucide-react'
+import { today } from '../../utils'
 import { useCure } from '../../context/CureContext'
 import { tk } from '../../components/ui'
 import CartItems, { useCart } from '../../components/CartItems'
@@ -15,7 +16,7 @@ export default function Pharmacy() {
   const [drawer, setDrawer] = useState(false)
   const [rx, setRx] = useState(false)
   const term = q.trim().toLowerCase()
-  const list = db.medicines.filter(m => (cat === 'All' || (cat === 'Prescription' ? m.prescriptionRequired : m.category === cat)) && `${m.name} ${m.generic}`.toLowerCase().includes(term))
+  const list = db.medicines.filter(m => m.expiry >= today() && (cat === 'All' || (cat === 'Prescription' ? m.prescriptionRequired : m.category === cat)) && `${m.name} ${m.generic}`.toLowerCase().includes(term))
   return <main className="mx-auto max-w-6xl px-4 py-6 pb-24">
     <div className="flex items-center gap-3"><div className="relative flex-1"><Search size={18} className="absolute left-4 top-3.5 text-slate-400" />
       <input className="field !rounded-full !pl-11" aria-label="Search medicine" placeholder="Search by brand or generic name" value={q} onChange={e => setQ(e.target.value)} /></div>

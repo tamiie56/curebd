@@ -10,14 +10,16 @@ export interface Note { id: string; at: string; by: string; text: string }
 export interface Alert { id: string; at: string; doctorId: string; text: string; seen: boolean }
 export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string; discharged?: string }
 export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string }
-export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string }
+export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string; batch: string; expiry: string; cost: number }
 export interface CartItem { medicineId: string; qty: number }
 export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string; note?: string }
 export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean; date?: string }
 export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: string }
 export interface AuditLog { id: string; at: string; text: string }
 export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency'; status: 'Available' | 'Occupied' | 'Cleaning' | 'Reserved' }
+export interface Sale { id: string; date: string; lines: { name: string; qty: number; price: number }[]; total: number; received: number }
 export interface Db {
+  sales: Sale[]
   beds: Bed[]; vitals: Vital[]; given: string[]; notes: Note[]; alerts: Alert[]
   users: User[]; doctors: Doctor[]; patients: Patient[]; appointments: Appointment[]; prescriptions: Prescription[]
   admissions: Admission[]; labTests: LabTest[]; medicines: Medicine[]; cart: CartItem[]; orders: Order[]

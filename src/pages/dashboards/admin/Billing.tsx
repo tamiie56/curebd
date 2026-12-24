@@ -6,7 +6,8 @@ export default function Billing() {
   const [open, setOpen] = useState('')
   const name = (id: string) => db.patients.find(p => p.id === id)?.name ?? 'Guest'
   const all = [...db.invoices.map(i => ({ ...i, who: name(i.patientId), hospital: true })),
-    ...db.orders.filter(o => o.total && o.status !== 'Cancelled').map(o => ({ id: o.id, who: o.name, title: 'Pharmacy order', amount: o.total, paid: o.status === 'Delivered', date: o.date, hospital: false }))]
+    ...db.orders.filter(o => o.total && o.status !== 'CANCELLED').map(o => ({ id: o.id, who: o.name, title: 'Pharmacy order', amount: o.total, paid: o.status === 'DELIVERED', date: o.date, hospital: false })),
+    ...db.sales.map(s => ({ id: s.id, who: 'Walk-in customer', title: 'Pharmacy counter sale', amount: s.total, paid: true, date: new Date(s.date).toLocaleDateString('en-GB'), hospital: false }))]
   const r = all.find(i => i.id === open)
   if (r) return <div className="max-w-xl"><div id="slip" className="panel space-y-3"><h1 className="text-2xl font-extrabold">CureBD receipt</h1><p>{r.id}, {r.date ?? '-'}</p><p>Billed to <b>{r.who}</b></p>
     <p className="flex justify-between border-y py-4"><span>{r.title}</span><b>{tk(r.amount)}</b></p><p>{r.paid ? 'Paid' : 'Payment due'}</p></div>

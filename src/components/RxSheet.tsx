@@ -12,7 +12,7 @@ export default function RxSheet({ rx }: { rx: Prescription }) {
     window.addEventListener('afterprint', () => el.removeAttribute('id'), { once: true })
     window.print()
   }
-  const send = () => update(d => ({ orders: [{ id: 'ORD-' + Date.now().toString(36).slice(-6).toUpperCase(), patientId: rx.patientId, items: [], total: 0, status: 'Prescription review', name: pat?.name ?? 'Patient', phone: pat?.phone ?? 'Phone not on file', address: 'To be confirmed with patient', payment: 'Cash on Delivery', date: new Date().toLocaleDateString('en-GB'), note: `${rx.id}: ${rx.medicines}` }, ...d.orders] }), 'Prescription sent to pharmacy')
+  const send = () => update(d => ({ orders: [{ id: 'ORD-' + Date.now().toString(36).slice(-6).toUpperCase(), patientId: rx.patientId, items: [], total: 0, status: 'PENDING', name: pat?.name ?? 'Patient', phone: pat?.phone ?? 'Phone not on file', address: 'To be confirmed with patient', payment: 'Cash on Delivery', date: new Date().toLocaleDateString('en-GB'), note: `${rx.id}: ${rx.medicines}` }, ...d.orders] }), 'Prescription sent to pharmacy')
   return <article className="panel space-y-3">
     <header className="flex justify-between gap-3 border-b-2 border-primary pb-2"><div><p className="font-extrabold">{doc?.name}</p><p className="text-sm">{doc?.degree}, {doc?.specialty}</p></div><div className="text-right text-sm"><p className="font-extrabold">CureBD</p>{rx.date}</div></header>
     <p className="text-sm">Patient: <b>{pat?.name}</b>{pat?.age ? `, ${pat.age} years` : ''}</p>

@@ -7,7 +7,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const load = (): Db => {
   try {
     const saved: Partial<Db> = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return { ...seed, ...saved, prescriptions: [...(saved.prescriptions ?? []), ...seed.prescriptions.filter(s => !saved.prescriptions?.some(x => x.id === s.id))], medicines: seed.medicines.map(m => ({ ...m, stock: saved.medicines?.find(x => x.id === m.id)?.stock ?? m.stock })) }
+    return { ...seed, ...saved, prescriptions: [...(saved.prescriptions ?? []), ...seed.prescriptions.filter(s => !saved.prescriptions?.some(x => x.id === s.id))], medicines: !saved.medicines ? seed.medicines : saved.medicines.every(m => m.batch) ? saved.medicines
+        : seed.medicines.map(m => ({ ...m, stock: saved.medicines!.find(x => x.id === m.id)?.stock ?? m.stock })),
+      orders: (saved.orders ?? []).map(o => ({ ...o, status: o.status === 'Prescription review' ? 'PENDING' : o.status.toUpperCase() })) }
   } catch { return seed }
 }
 function useStore() {
@@ -61,7 +63,7 @@ function useStore() {
     const patientId = user?.role === 'PATIENT' ? user.id : 'guest'
     setDb(d => {
       const items = fromCart ? d.cart : []
-      const order: Order = { ...info, id, patientId, items, date: new Date().toLocaleDateString('en-GB'), status: fromCart ? 'Pending' : 'Prescription review' }
+      const order: Order = { ...info, id, patientId, items, date: new Date().toLocaleDateString('en-GB'), status: 'PENDING' }
       return log({ ...d, orders: [order, ...d.orders], cart: fromCart ? [] : d.cart,
         medicines: d.medicines.map(m => ({ ...m, stock: m.stock - (items.find(i => i.medicineId === m.id)?.qty ?? 0) })) }, `Order ${id} placed`)
     })
