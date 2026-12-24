@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
 import { expiry, isLow } from './stock'
+import ExportButtons from '../../../components/ExportButtons'
 import type { Medicine } from '../../../types'
 const fields = [['name', 'Brand name', 'text'], ['generic', 'Generic name', 'text'], ['brand', 'Company', 'text'], ['pack', 'Pack size', 'text'], ['batch', 'Batch no', 'text'], ['expiry', 'Expiry date', 'date'], ['cost', 'Purchase price (৳)', 'number'], ['price', 'Selling price (৳)', 'number'], ['stock', 'Stock qty', 'number']] as const
 export default function Inventory() {
@@ -16,7 +17,7 @@ export default function Inventory() {
     setEdit(null); e.currentTarget.reset()
   }
   const remove = (m: Medicine) => { if (confirm(`Delete ${m.name}?`)) { update(d => ({ medicines: d.medicines.filter(x => x.id !== m.id), cart: d.cart.filter(c => c.medicineId !== m.id) }), `Deleted ${m.name}`); setEdit(null) } }
-  return <div className="space-y-4"><h1 className="text-2xl font-extrabold">Inventory</h1>
+  return <div className="space-y-4"><h1 className="text-2xl font-extrabold">Inventory</h1><ExportButtons set="inventory" />
     <form key={edit?.id ?? 'new'} onSubmit={save} className="panel grid gap-2 sm:grid-cols-3">
       {fields.map(([k, label, type]) => <label key={k} className="text-xs font-medium">{label}<input required name={k} type={type} min={type === 'number' ? 0 : undefined} step={k === 'stock' ? 1 : 'any'} defaultValue={edit?.[k]} className="field" /></label>)}
       <label className="text-xs font-medium">Category<select name="category" defaultValue={edit?.category ?? 'OTC'} className="field">{['Prescription', 'OTC', 'Baby Care', 'Personal Care', 'Devices', 'Vitamins', 'Herbal'].map(c => <option key={c}>{c}</option>)}</select></label>

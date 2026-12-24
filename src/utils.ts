@@ -1,4 +1,10 @@
-import type { Doctor, Appointment, BloodBatch, BloodGroup, Surgery } from './types'
+import type { Doctor, Appointment, BloodBatch, BloodGroup, Surgery, Cover, Db } from './types'
+export const coverFor = (d: Db, patientId: string) => d.admissions.find(a => a.patientId === patientId && !a.discharged)?.cover ?? d.patients.find(p => p.id === patientId)?.cover
+/** Splits a charge into what the patient pays and what the insurer or company is claimed for. */
+export function applyCover(amount: number, cover?: Cover) {
+  const covered = cover ? Math.round(amount * cover.discount / 100) : 0
+  return { amount: amount - covered, paid: amount === covered, claim: cover && covered ? { ...cover, covered, status: 'PENDING' as const } : undefined }
+}
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const today = () => iso(new Date())
 export const addDays = (date: string, n: number) => { const d = new Date(date + 'T00:00'); d.setDate(d.getDate() + n); return iso(d) }

@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { seed } from '../data/seed'
 import { notices } from './notify'
 import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, Role, User } from '../types'
-import { addDays, today, usableUnits, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
+import { addDays, applyCover, coverFor, today, usableUnits, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
 
-const KEY = 'curebd-db-v2'
+export const KEY = 'curebd-db-v2'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 const load = (): Db => {
   try {
@@ -83,7 +83,7 @@ function useStore() {
   const setOrderStatus = (id: string, status: string) => setDb(d => ({ ...d, orders: d.orders.map(o => o.id === id ? { ...o, status } : o) }))
   const update = (change: (d: Db) => Partial<Db>, message: string) => setDb(d => log({ ...d, ...change(d) }, message))
   const bill = (d: Db, patientId: string, title: string, amount: number) =>
-    [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, amount, paid: false, date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
+    [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, ...applyCover(amount, coverFor(d, patientId)), date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
   const reset = () => setRaw(seed)
 
   // Ambulance dispatch

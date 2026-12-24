@@ -15,7 +15,7 @@ export default function NotificationBell() {
     return () => clearTimeout(t)
   }, [latest?.id])
   const readAll = () => update(d => ({ notices: d.notices.map(n => mine.some(m => m.id === n.id) && !n.read.includes(user!.id) ? { ...n, read: [...n.read, user!.id] } : n) }), 'Notifications read')
-  return <div className="relative mb-4 flex justify-end print:hidden">
+  return <div className="relative shrink-0 print:hidden">
     <button aria-label={`Notifications, ${unread.length} unread`} aria-expanded={open} onClick={() => setOpen(!open)} className="relative rounded-full border bg-white p-2"><Bell size={18} />
       {unread.length > 0 && <b className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{unread.length}</b>}</button>
     {open && <div className="panel absolute right-0 top-11 z-40 max-h-96 w-80 overflow-y-auto shadow-xl">

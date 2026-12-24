@@ -5,6 +5,7 @@ import BedGrid from '../../../components/BedGrid'
 import { today, usableUnits, BLOOD_GROUPS, LOW_STOCK } from '../../../utils'
 import Team from './Team'
 import Billing from './Billing'
+import Backup from '../../../components/Backup'
 import Theatre from './Theatre'
 import HR from './HR'
 import BloodDesk from '../../../components/BloodDesk'
@@ -19,11 +20,13 @@ export default function Admin() {
   if (page === 'ot') return <Theatre />
   if (page === 'blood-bank') return <BloodDesk />
   if (page === 'ambulance') return <AmbulanceDispatch />
-  if (page === 'settings') return <div className="panel max-w-md"><h1 className="text-2xl font-extrabold">Settings</h1><p className="my-3">This deletes every change saved in this browser.</p>
-    <button className="btn !bg-red-600" onClick={() => { if (confirm('Reset all demo data?')) { reset(); switchRole('ADMIN') } }}>Reset Demo Data</button></div>
-  const paid = (word: string) => db.invoices.filter(i => i.paid && i.title.startsWith(word)).reduce((s, i) => s + i.amount, 0)
+  if (page === 'settings') return <div className="max-w-md space-y-4"><Backup /><div className="panel"><h1 className="text-2xl font-extrabold">Settings</h1><p className="my-3">This deletes every change saved in this browser.</p>
+    <button className="btn !bg-red-600" onClick={() => { if (confirm('Reset all demo data?')) { reset(); switchRole('ADMIN') } }}>Reset Demo Data</button></div></div>
+  // money received: what patients paid plus claims the partner has settled
+  const received = (i: typeof db.invoices[number]) => (i.paid ? i.amount : 0) + (i.claim?.status === 'SETTLED' ? i.claim.covered : 0)
+  const paid = (word: string) => db.invoices.filter(i => i.title.startsWith(word)).reduce((s, i) => s + received(i), 0)
   const sales = db.orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + o.total, 0) + db.sales.reduce((s, x) => s + x.total, 0)
-  const hospital = db.invoices.filter(i => i.paid).reduce((s, i) => s + i.amount, 0)
+  const hospital = db.invoices.reduce((s, i) => s + received(i), 0)
   const bars = [['Consultation', paid('Consultation')], ['Lab', paid('Lab')], ['Admission', paid('Admission')], ['Pharmacy', sales]] as const
   const max = Math.max(1, ...bars.map(b => b[1]))
   const low = BLOOD_GROUPS.filter(g => usableUnits(db.bloodStock, g) < LOW_STOCK)

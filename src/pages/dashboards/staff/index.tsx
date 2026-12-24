@@ -5,6 +5,7 @@ import { tk } from '../../../components/ui'
 import BloodDesk from '../../../components/BloodDesk'
 import AmbulanceDispatch from '../../../components/AmbulanceDispatch'
 import Emergency from './Emergency'
+import CoverForm from '../../../components/CoverForm'
 import BedGrid from '../../../components/BedGrid'
 import { slots, today } from '../../../utils'
 export default function Staff() {
@@ -48,7 +49,7 @@ export default function Staff() {
       <form onSubmit={admit} className="panel flex flex-wrap gap-2">
         <select required name="patientId" aria-label="Patient" className="field !w-56"><option value="">Patient</option>{db.patients.filter(p => !active.some(a => a.patientId === p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <select required name="unit" aria-label="Bed" className="field !w-56"><option value="">Available bed</option>{db.beds.filter(b => b.status === 'Available' && b.type !== 'Emergency').map(b => <option key={b.id}>{b.id}</option>)}</select><button className="btn">Admit patient</button></form>
-      <ul className="panel divide-y">{active.map(a => <li key={a.id} className="flex justify-between py-2"><span>{patient(a.patientId)}, {a.unit}, since {a.since}</span><button className="text-red-600" onClick={() => discharge(a.id)}>Discharge</button></li>)}</ul><BedGrid /></div>
+      <ul className="panel divide-y">{active.map(a => <li key={a.id} className="flex justify-between py-2"><span>{patient(a.patientId)}, {a.unit}, since {a.since}</span><button className="text-red-600" onClick={() => discharge(a.id)}>Discharge</button></li>)}</ul><CoverForm /><BedGrid /></div>
   }
   if (page === 'lab') return <div className="space-y-3"><h1 className="text-2xl font-extrabold">Diagnostic lab queue</h1>{db.labTests.map(t => <div key={t.id} className="panel"><p><b>{t.test}</b>, {patient(t.patientId)}, {tk(t.price)}, {t.status}{t.home && `. Home collection: ${t.home}`}</p>
     {t.status === 'Ready' ? <p className="text-sm">{t.result ?? 'No result text recorded.'}</p> : <form onSubmit={e => report(e, t.id)} className="mt-2 flex gap-2"><input required name="result" aria-label="Result" placeholder="Enter test result" className="field" /><button className="btn whitespace-nowrap">Report Ready</button></form>}</div>)}</div>

@@ -1,5 +1,8 @@
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { LogOut, Menu } from 'lucide-react'
+import CommandPalette from '../components/CommandPalette'
+import ThemeToggle from '../components/ThemeToggle'
 import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
 import NotificationBell from '../components/NotificationBell'
@@ -16,14 +19,21 @@ export default function DashboardLayout({ role }: { role: Role }) {
   const { user, logout } = useCure()
   const go = useNavigate()
   const { pathname } = useLocation()
+  const [drawer, setDrawer] = useState(false)
+  useEffect(() => setDrawer(false), [pathname])
   if (!user) return <Navigate to="/auth" replace />
   if (user.role !== role) return <Navigate to={home[user.role]} replace />
   return <div className="min-h-screen md:flex">
-    <aside className="flex flex-wrap items-center justify-between gap-6 border-slate-200 bg-white p-4 md:w-60 md:flex-col md:items-start md:justify-start md:border-r">
+    {drawer && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setDrawer(false)} />}
+    <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col items-start gap-6 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-all md:visible md:static md:w-60 md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}>
       <Logo /><div><p className="font-bold">{user.name}</p><p className="text-sm capitalize text-accent">{role.toLowerCase()}</p></div>
-      <nav className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:flex-col">{menus[role]?.map(([n, to]) =>
-        <NavLink key={to} to={to} end className={({ isActive }) => `whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-primary/10 font-bold text-ink' : 'hover:bg-ice'}`}>{n}</NavLink>)}</nav>
-      <button onClick={() => { logout(); go('/auth') }} className="flex items-center gap-2 text-sm text-slate-600 md:mt-auto"><LogOut size={16} />Sign out</button>
+      <nav className="flex w-full flex-col gap-1">{menus[role]?.map(([n, to]) =>
+        <NavLink key={to} to={to} end className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-primary/10 font-bold text-ink' : 'hover:bg-ice'}`}>{n}</NavLink>)}</nav>
+      <button onClick={() => { logout(); go('/auth') }} className="mt-auto flex items-center gap-2 text-sm text-slate-600"><LogOut size={16} />Sign out</button>
     </aside>
-    <main className="min-w-0 flex-1 p-4 pb-24 md:p-8"><NotificationBell key={user.id} />{pathname === `${home[role]}/duty` ? <MyDuty /> : <Outlet />}</main></div>
+    <main className="min-w-0 flex-1 p-4 pb-24 md:p-8">
+      <div className="mb-4 flex items-center gap-2 print:hidden">
+        <button className="rounded-full border bg-white p-2 md:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={18} /></button>
+        <CommandPalette key={user.id} pages={menus[role] ?? []} /><span className="ml-auto" /><ThemeToggle /><NotificationBell key={`bell-${user.id}`} /></div>
+      {pathname === `${home[role]}/duty` ? <MyDuty /> : <Outlet />}</main></div>
 }

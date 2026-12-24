@@ -8,7 +8,7 @@ export default function RoleSwitcher() {
   const [open, setOpen] = useState(false)
   const { user, switchRole, reset } = useCure()
   const go = useNavigate()
-  return <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+  return <div className="print:hidden fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
     <AnimatePresence>{open && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="panel w-52 shadow-xl">
       {(Object.keys(home) as Role[]).map(r => <button key={r} onClick={() => { switchRole(r); go(home[r]); setOpen(false) }}
         className={`block w-full rounded-lg px-3 py-2 text-left text-sm font-medium capitalize hover:bg-ice ${user?.role === r ? 'bg-primary/10 text-primary' : ''}`}>{r.toLowerCase()}</button>)}

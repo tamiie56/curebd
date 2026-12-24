@@ -8,5 +8,42 @@ body { @apply bg-ice text-ink font-sans antialiased; }
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 5rem; }
 @page { size: A4; margin: 16mm; }
-@media print { body * { visibility: hidden; } #slip, #slip * { visibility: visible; } #slip { position: absolute; inset: 0 0 auto 0; } }
+@page thermal { size: 80mm 297mm; margin: 4mm; }
+@media print {
+  body { background: white; }
+  main { padding: 0 !important; }
+  /* a chosen slip prints alone: everything else leaves the layout, so no blank pages */
+  body:has(#slip) *:not(#slip, #slip *, :has(#slip)) { display: none !important; }
+  body:has(#slip) :has(#slip) { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; max-width: none !important; }
+  #slip { border: 0; overflow: visible; }
+  #slip input { border: 0; }
+  #slip.thermal { page: thermal; margin: 0 auto; padding: 0; }
+}
+/* dark theme, screen only so that paper stays white */
+@media screen {
+  html.dark { color-scheme: dark; }
+  .dark body { background: #0b1220; color: #e2e8f0; }
+  .dark :is(.bg-white, .panel, .field, .bg-white\/60, .bg-white\/70) { background-color: #162033; color: #e2e8f0; }
+  .dark .bg-ice { background-color: #0f1a2c; }
+  .dark .bg-ink { background-color: #334155; }
+  .dark section.bg-gradient-to-br { background-image: none; }
+  .dark :is(.text-ink, .hover\:text-ink:hover):not(.bg-accent) { color: #e2e8f0; }
+  .dark :is(.text-slate-500, .text-slate-600) { color: #94a3b8; }
+  .dark * { border-color: #334155; }
+  .dark :is(.border-red-300, .border-red-500, .\!border-red-300) { border-color: #b91c1c !important; }
+  .dark .border-l-red-600 { border-left-color: #dc2626; }
+  .dark .border-l-amber-400 { border-left-color: #fbbf24; }
+  .dark .border-l-green-600 { border-left-color: #16a34a; }
+  .dark .border-primary { border-color: #00A8E8; }
+  .dark :is(.bg-red-50, .bg-red-100) { background-color: #3f1d24; }
+  .dark :is(.bg-amber-50, .bg-amber-100) { background-color: #3b2f16; }
+  .dark :is(.bg-green-50, .bg-green-100) { background-color: #14301f; }
+  .dark :is(.bg-sky-50, .bg-sky-100) { background-color: #132f43; }
+  .dark :is(.text-red-600, .text-red-700, .text-red-900) { color: #fca5a5; }
+  .dark :is(.text-amber-700, .text-amber-800, .text-amber-900) { color: #fcd34d; }
+  .dark :is(.text-green-800, .text-green-900) { color: #86efac; }
+  .dark .text-sky-900 { color: #7dd3fc; }
+}
+body, header, aside, .panel, .field { transition: background-color .25s, color .25s, border-color .25s; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .thermal { max-width: 72mm; font-family: monospace; font-size: 12px; }
