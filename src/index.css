@@ -98,3 +98,12 @@ select:not([multiple]):not([size]) {
 
 /* space between a form label and its box */
 label > .field { margin-top: .375rem; }
+
+/* Public website: use the width of the screen, and a full-screen hero */
+@media screen {
+  html:has(.site) { font-size: clamp(16px, 1vw, 20px); }
+  .site .max-w-6xl { max-width: 120rem; padding-inline: clamp(1rem, 4vw, 4.5rem); }
+  .site .panel { border-radius: 1.5rem; transition: box-shadow .25s, border-color .25s; }
+}
+.hero { min-height: calc(100vh - 4.25rem); min-height: calc(100svh - 4.25rem);
+  background: radial-gradient(60rem 40rem at 85% 15%, rgba(0,168,232,.35), transparent 60%), radial-gradient(45rem 35rem at 0% 100%, rgba(124,181,24,.22), transparent 60%), #0b1530; }
