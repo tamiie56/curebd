@@ -1,6 +1,6 @@
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { LogOut, Menu } from 'lucide-react'
+import { Activity, Ambulance, ArrowLeftRight, Award, Banknote, BedDouble, Building2, Calculator, CalendarDays, ChartColumn, Circle, CircleCheck, ClipboardList, Clock, Droplet, FileText, FlaskConical, IdCard, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare, Package, PiggyBank, ReceiptText, Scissors, Search, Settings, Shirt, ShoppingBag, ShoppingCart, Siren, Smartphone, Trash2, Truck, Undo2, UserPlus, UserRound, Users, Utensils, Wallet, Wrench } from 'lucide-react'
 import CommandPalette from '../components/CommandPalette'
 import ThemeToggle from '../components/ThemeToggle'
 import { home, roleLabel, useCure } from '../context/CureContext'
@@ -23,6 +23,7 @@ const menus: Partial<Record<Role, [string, string][]>> = {
   LAB_TECH: [['Lab queue', '/lab-tech']], RADIOLOGY: [['Imaging queue', '/radiology']], DELIVERY: [['My tasks', '/delivery']], DIETARY: [['Meals', '/dietary']],
   DRIVER: [['My trips', '/driver']], SECURITY: [['Gate desk', '/security']],
   HOUSEKEEPING: [['Bed turnaround', '/housekeeping'], ['Laundry', '/housekeeping/laundry'], ['Waste log', '/housekeeping/waste'], ['Transport', '/housekeeping/transport'], ['Report fault', '/housekeeping/fault'], ['My duty', '/housekeeping/duty']] }
+const icons: Record<string, typeof Circle> = { 'Dashboard': LayoutDashboard, 'Overview': LayoutDashboard, 'Team': Users, 'HR and payroll': Wallet, 'Beds': BedDouble, 'Admissions': BedDouble, 'Bed turnaround': BedDouble, 'Transfers': ArrowLeftRight, 'Transport': ArrowLeftRight, 'I/O and transfer': ArrowLeftRight, 'Operation theatre': Scissors, 'Blood bank': Droplet, 'Ambulance': Ambulance, 'My trips': Ambulance, 'Billing': ReceiptText, 'Billing counter': ReceiptText, 'Approvals': CircleCheck, 'Discounts and refunds': CircleCheck, 'Discharge clearance': CircleCheck, 'Suppliers': Truck, 'My tasks': Truck, 'Equipment': Wrench, 'Report fault': Wrench, 'Certificates': Award, 'Payouts': Banknote, 'Deposits': Banknote, 'Dues': Banknote, 'Feedback': MessageSquare, 'SMS log': Smartphone, 'Settings': Settings, 'Schedule': CalendarDays, 'Appointments': CalendarDays, 'My duty': Clock, 'Diet orders': Utensils, 'Meals': Utensils, 'Queue': ListChecks, 'Lab queue': FlaskConical, 'Lab': FlaskConical, 'Imaging queue': Activity, 'Round notes': ClipboardList, 'Handover': ClipboardList, 'Records': FileText, 'Patients': UserRound, 'Profile': UserRound, 'Inventory': Package, 'Orders': ShoppingBag, 'POS': ShoppingCart, 'Returns': Undo2, 'Emergency': Siren, 'Front desk': Building2, 'Gate desk': Building2, 'Registration': UserPlus, 'Inquiry': Search, 'Passes': IdCard, 'Cash register': Calculator, 'Expenses': PiggyBank, 'Profit and loss': ChartColumn, 'Laundry': Shirt, 'Waste log': Trash2 }
 export default function DashboardLayout({ role }: { role: Role }) {
   const { user, logout } = useCure()
   const go = useNavigate()
@@ -32,17 +33,24 @@ export default function DashboardLayout({ role }: { role: Role }) {
   useEffect(() => setDrawer(false), [pathname])
   if (!user) return <Navigate to="/auth" replace />
   if (user.role !== role) return <Navigate to={home[user.role]} replace />
-  return <div className="min-h-screen md:flex">
-    {drawer && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setDrawer(false)} />}
-    <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col items-start gap-6 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-all md:visible md:static md:w-60 md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}>
-      <Logo /><div><p className="font-bold">{user.name}</p><p className="text-sm text-accent">{roleLabel[role]}</p></div>
-      <nav className="flex w-full flex-col gap-1">{menus[role]?.map(([n, to]) =>
-        <NavLink key={to} to={to} end className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-medium ${isActive ? 'bg-primary/10 font-bold text-ink' : 'hover:bg-ice'}`}>{role === 'PATIENT' ? t(n) : n}</NavLink>)}</nav>
-      <button onClick={() => { logout(); go('/auth') }} className="mt-auto flex items-center gap-2 text-sm text-slate-600"><LogOut size={16} />Sign out</button>
-    </aside>
-    <main className="min-w-0 flex-1 p-4 pb-24 md:p-8">
-      <div className="mb-4 flex items-center gap-2 print:hidden">
-        <button className="rounded-full border bg-white p-2 md:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={18} /></button>
-        <CommandPalette key={user.id} pages={menus[role] ?? []} /><span className="ml-auto" />{role === 'PATIENT' && <LangToggle />}<ThemeToggle /><NotificationBell key={`bell-${user.id}`} /></div>
-      {pathname === `${home[role]}/duty` ? <MyDuty /> : extraPages[pathname] ?? <>{<Outlet />}{pathname === '/patient' && <FeedbackBox />}</>}</main></div>
+  const link = ([n, to]: [string, string]) => { const Icon = icons[n] ?? Circle
+    return <NavLink key={to} to={to} end className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}><Icon size={16} className="shrink-0" />{role === 'PATIENT' ? t(n) : n}</NavLink> }
+  const items = menus[role] ?? []
+  return <div className="admin min-h-screen">
+    <header className="top-bar sticky top-0 z-30 flex h-14 items-center gap-2 px-3 print:hidden">
+      <button className="rounded-lg p-1.5 md:hidden" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(!drawer)}><Menu size={18} /></button>
+      <div className="top-brand hidden shrink-0 sm:block md:w-56"><Logo /></div>
+      <div className="top-search flex min-w-0 flex-1 justify-center"><CommandPalette key={user.id} pages={items} /></div>
+      <div className="top-actions flex shrink-0 items-center gap-1.5">{role === 'PATIENT' && <LangToggle />}<ThemeToggle /><NotificationBell key={`bell-${user.id}`} />
+        <div className="user-chip flex items-center gap-2"><span className="avatar">{user.name.charAt(0)}</span><span className="hidden leading-tight lg:block"><b className="block">{user.name}</b><small>{roleLabel[role]}</small></span></div></div>
+    </header>
+    <div className="md:flex">
+      {drawer && <div className="fixed inset-0 top-14 z-20 bg-black/40 md:hidden" onClick={() => setDrawer(false)} />}
+      <aside className={`side-bar fixed bottom-0 left-0 top-14 z-20 flex w-60 shrink-0 flex-col overflow-y-auto p-3 transition-all md:visible md:sticky md:h-[calc(100vh-3.5rem)] md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}>
+        <nav className="flex flex-col gap-0.5">{items.filter(i => i[0] !== 'Settings').map(link)}</nav>
+        <div className="mt-auto flex flex-col gap-0.5 pt-6">{items.filter(i => i[0] === 'Settings').map(link)}
+          <button onClick={() => { logout(); go('/auth') }} className="side-link"><LogOut size={16} />Sign out</button></div>
+      </aside>
+      <main className="min-w-0 flex-1 p-4 pb-24 md:p-6">
+      {pathname === `${home[role]}/duty` ? <MyDuty /> : extraPages[pathname] ?? <>{<Outlet />}{pathname === '/patient' && <FeedbackBox />}</>}</main></div></div>
 }

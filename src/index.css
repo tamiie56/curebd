@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @tailwind base; @tailwind components; @tailwind utilities;
 body { @apply bg-ice text-ink font-sans antialiased; }
 @layer components {
@@ -47,3 +48,39 @@ section[id] { scroll-margin-top: 5rem; }
 body, header, aside, .panel, .field { transition: background-color .25s, color .25s, border-color .25s; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .thermal { max-width: 72mm; font-family: monospace; font-size: 12px; }
+
+/* Dashboard panels only (.admin). Public pages and printouts keep their own look. */
+@media screen {
+  html:has(.admin) { font-size: clamp(16px, 1vw, 20px); }
+  .admin { --page: #f1f1f1; --card: #fff; --soft: #f7f7f7; --active: #ebebeb; --line: #e3e3e3; --text: #303030; --muted: #616161; --solid: #303030; --on-solid: #fff; --link: #005bd3;
+    background: var(--page); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: .8125rem; }
+  html.dark .admin { --page: #0b1220; --card: #162033; --soft: #1b2740; --active: #24324d; --line: #334155; --text: #e2e8f0; --muted: #94a3b8; --solid: #e2e8f0; --on-solid: #0f172a; --link: #7dd3fc; }
+  .admin .top-bar { background: var(--card); border-bottom: 1px solid var(--line); }
+  .admin .side-bar { background: var(--card); border-right: 1px solid var(--line); }
+  .admin .top-brand a { font-size: .875rem; font-weight: 600; }
+  .admin .top-brand img { width: 1.5rem; height: 1.5rem; }
+  .admin .side-link { display: flex; align-items: center; gap: .625rem; border-radius: 8px; padding: .375rem .625rem; font-weight: 500; text-align: left; }
+  .admin .side-link:hover { background: var(--soft); }
+  .admin .side-link.active { background: var(--active); font-weight: 600; }
+  .admin .top-search > button:first-child { width: 100%; max-width: 32rem; border-radius: 8px; border-color: var(--line); background: var(--soft); padding-block: .375rem; font-size: .8125rem; }
+  .admin .top-actions > button, .admin .top-actions > div > button { border-radius: 8px; }
+  .admin .avatar { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 8px; background: var(--solid); color: var(--on-solid); font-weight: 700; }
+  .admin small { color: var(--muted); }
+  .admin main h1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
+  .admin main h2, .admin main h3 { font-size: .875rem; font-weight: 600; }
+  .admin main dd { font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
+  .admin .panel { border-radius: 12px; border-color: var(--line); background: var(--card); padding: 1rem; box-shadow: 0 1px 2px rgba(26,26,26,.07); }
+  .admin .btn { border-radius: 8px; background: var(--solid); color: var(--on-solid); padding: .375rem .75rem; font-size: .75rem; font-weight: 600; box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+  .admin .btn[class*="!bg-"] { color: #fff; }
+  .admin .btn:hover:enabled { filter: brightness(1.2); }
+  .admin .btn:disabled { opacity: .4; }
+  .admin .field { border-radius: 8px; border-color: #c9c9c9; padding: .375rem .75rem; font-size: .8125rem; }
+  .admin .field:focus { outline: 2px solid var(--link); outline-offset: 1px; box-shadow: none; }
+  .admin thead { background: var(--soft); color: var(--muted); font-size: .75rem; }
+  .admin main th { padding: .5rem .75rem; font-weight: 600; color: var(--muted); }
+  .admin main td { padding: .625rem .75rem; }
+  .admin tbody tr { border-color: var(--line); }
+  .admin tbody tr:hover { background: var(--soft); }
+  .admin main .text-primary { color: var(--link); }
+  .admin main [class*="from-primary"] { background: var(--solid); }
+}
