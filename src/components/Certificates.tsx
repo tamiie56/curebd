@@ -1,3 +1,4 @@
+import QrBadge from './QrBadge'
 import { useState } from 'react'
 import { useCure, uid } from '../context/CureContext'
 import { printCard, today } from '../utils'
@@ -21,6 +22,7 @@ export default function Certificates({ types }: { types: Certificate['type'][] }
     {db.certificates.filter(c => c.type === type).map(c => <article key={c.id} className="panel space-y-2"><h2 className="text-center text-xl font-extrabold">CureBD Hospital, {title}</h2>
       <p className="text-sm">No. {c.id}, issued {c.at}</p>
       <dl>{fields.map(([k, label]) => <div key={k} className="flex gap-3 border-t py-1 text-sm"><dt className="w-44 shrink-0 text-slate-500">{label}</dt><dd>{c.data[k]?.replace('T', ' ')}</dd></div>)}</dl>
-      <p className="ml-auto w-fit border-t pt-1 text-sm">{c.by}, authorised signature</p>
+      <div className="flex items-end justify-between gap-3"><QrBadge text={`CureBD ${c.type} certificate ${c.id} | ${c.at}`} />
+        <p className="border-t pt-1 text-right text-sm">{c.by}, authorised signature{db.doctors.filter(x => x.name === c.by || x.name === c.data.doctor).map(x => <span key={x.id} className="block">{x.name}, BMDC Reg. No. {x.bmdcNo ?? '-'}</span>)}</p></div>
       <button className="text-sm font-bold text-primary print:hidden" onClick={printCard}>Print</button></article>)}</div>
 }

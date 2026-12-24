@@ -1,3 +1,4 @@
+import BarcodeButton from '../../../components/Barcodes'
 import { useCure } from '../../../context/CureContext'
 import LabReport, { flag, rowsFor } from '../../../components/LabReport'
 import { formData } from '../../../utils'
@@ -8,7 +9,7 @@ export default function LabTech() {
   return <div className="space-y-3"><h1 className="text-2xl font-extrabold">Sample collection queue</h1>
     {tests.map(t => { const ride = db.deliveries[t.id]
       if (t.status === 'Ready') return t.values ? <LabReport key={t.id} test={t} /> : <p key={t.id} className="panel">{t.test}: {t.result ?? 'Report ready'}</p>
-      return <div key={t.id} className="panel space-y-2"><p><b>{t.test}</b>, {db.patients.find(p => p.id === t.patientId)?.name}. {t.stage?.replace('_', ' ') ?? 'Awaiting sample'} {t.sample && <b className="ml-2 border-x-4 border-double px-2 tracking-widest">{t.sample}</b>}</p>
+      return <div key={t.id} className="panel space-y-2"><p><b>{t.test}</b>, {db.patients.find(p => p.id === t.patientId)?.name}. {t.stage?.replace('_', ' ') ?? 'Awaiting sample'} {t.sample && <b className="ml-2 border-x-4 border-double px-2 tracking-widest">{t.sample}</b>} {t.sample && <BarcodeButton code={t.sample} title={`${t.test}, ${db.patients.find(p => p.id === t.patientId)?.name}`} />}</p>
         {t.home && <p className="text-sm">Home collection: {t.home}. Rider: {ride?.status.replace(/_/g, ' ') ?? 'not assigned'}</p>}
         {!t.stage && (t.home ? !ride && <button className="btn" onClick={() => setDelivery(t.id, { status: 'ASSIGNED' })}>Assign rider</button> : <button className="btn" onClick={() => collectSample(t.id)}>Collect sample</button>)}
         {t.stage === 'SAMPLE_COLLECTED' && <button className="btn" onClick={() => update(d => ({ labTests: d.labTests.map(x => x.id === t.id ? { ...x, stage: 'PROCESSING' } : x) }), 'Sample processing')}>Start processing</button>}

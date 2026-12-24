@@ -1,3 +1,4 @@
+import QrBadge from './QrBadge'
 import { useCure } from '../context/CureContext'
 import { printCard } from '../utils'
 import type { LabTest } from '../types'
@@ -18,7 +19,7 @@ export default function LabReport({ test: t }: { test: LabTest }) {
     <table className="w-full text-left"><thead><tr><th>Parameter</th><th>Result</th><th>Normal range</th></tr></thead><tbody>
       {rowsFor(t.test).map(([n, unit, low, high]) => { const v = t.values?.[n] ?? '', f = flag(v, low, high)
         return <tr key={n} className="border-t"><td className="py-1">{n}</td><td className={f ? 'font-bold text-red-600' : ''}>{v} {unit} {f}</td><td>{low === undefined ? '-' : `${low} to ${high}`}</td></tr> })}</tbody></table>
-    <div className="flex items-end justify-between gap-3 pt-6"><div className="grid h-20 w-20 place-items-center border-2 border-dashed text-center text-xs">QR verify<br />{t.id}</div>
+    <div className="flex items-end justify-between gap-3 pt-6"><QrBadge text={`CureBD lab report ${t.id} | ${t.test} | ${t.sample ?? ''}`} />
       <p className="border-t pt-1 text-right">{t.signedBy}<br />Pathologist signature</p></div>
     <button className="font-bold text-primary print:hidden" onClick={printCard}>Print report</button></article>
 }

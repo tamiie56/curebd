@@ -1,3 +1,4 @@
+import SmsLog from './SmsLog'
 import Ward from '../ops/Ward'
 import Returns from './Returns'
 import Clearance from './Clearance'
@@ -13,7 +14,7 @@ import Dietary from '../ops/Dietary'
 export const extraPages: Record<string, JSX.Element> = {
   '/doctor/rounds': <Ward key="r" view="rounds" />, '/nurse/care': <Ward key="c" view="care" />, '/admin/transfers': <Ward key="t" view="transfers" />,
   '/pharmacy-admin/returns': <Returns />, '/accounts/clearance': <Clearance />, '/admin/blood-bank': <><BloodDesk /><CrossMatch /></>,
-  '/admin/suppliers': <Suppliers />, '/admin/assets': <Assets />, '/admin/records': <Certificates types={['Birth', 'Death', 'Discharge']} />, '/admin/payouts': <Payouts />, '/admin/feedback': <FeedbackDesk />,
+  '/admin/sms': <SmsLog />, '/admin/suppliers': <Suppliers />, '/admin/assets': <Assets />, '/admin/records': <Certificates types={['Birth', 'Death', 'Discharge']} />, '/admin/payouts': <Payouts />, '/admin/feedback': <FeedbackDesk />,
   '/doctor/certificates': <Certificates types={['Fitness', 'Discharge']} />, '/doctor/diet': <Dietary orders />,
   '/staff/fault': <Assets report />, '/nurse/fault': <Assets report />, '/housekeeping/fault': <Assets report />
 }

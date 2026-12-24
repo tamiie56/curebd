@@ -11,7 +11,7 @@ export default function Team() {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     if (+f.to <= +f.from) return setError('Closing hour must be after opening hour.')
-    const doc: Doctor = { days: [6, 0, 1, 2, 3, 4], rating: 4.5, ...edit, id: edit?.id ?? `d${Date.now()}`, name: f.name, specialty: f.specialty, degree: f.degree, chamber: f.chamber, fee: +f.fee, from: +f.from, to: +f.to }
+    const doc: Doctor = { days: [6, 0, 1, 2, 3, 4], rating: 4.5, ...edit, id: edit?.id ?? `d${Date.now()}`, name: f.name, specialty: f.specialty, degree: f.degree, bmdcNo: f.bmdcNo, chamber: f.chamber, fee: +f.fee, from: +f.from, to: +f.to }
     update(d => ({ doctors: edit ? d.doctors.map(x => x.id === doc.id ? doc : x) : [...d.doctors, doc] }), `Saved ${doc.name}`)
     setEdit(null); setError(''); e.currentTarget.reset()
   }
@@ -28,7 +28,7 @@ export default function Team() {
     if (db.surgeries.some(s => s.surgeonId === d.id && s.status !== 'COMPLETED')) return setError(`${d.name} still has surgeries to perform.`)
     if (confirm(`Delete ${d.name}?`)) update(x => ({ doctors: x.doctors.filter(y => y.id !== d.id) }), `Deleted ${d.name}`)
   }
-  const fields = [['name', 'Name'], ['specialty', 'Specialty'], ['degree', 'Degree'], ['chamber', 'Chamber days and place'], ['fee', 'Fee (৳)'], ['from', 'Opens (hour, 0–23)'], ['to', 'Closes (hour, 0–23)']] as const
+  const fields = [['name', 'Name'], ['specialty', 'Specialty'], ['degree', 'Degree'], ['bmdcNo', 'BMDC registration no.'], ['chamber', 'Chamber days and place'], ['fee', 'Fee (৳)'], ['from', 'Opens (hour, 0–23)'], ['to', 'Closes (hour, 0–23)']] as const
   return <div className="space-y-5"><h1 className="text-2xl font-extrabold">Team</h1>{error && <p role="alert" className="text-red-600">{error}</p>}
     <form key={edit?.id ?? 'new'} onSubmit={saveDoctor} className="panel grid gap-2 sm:grid-cols-4">{fields.map(([k, label]) =>
       <input key={k} name={k} required aria-label={label} placeholder={label} type={['fee', 'from', 'to'].includes(k) ? 'number' : 'text'} min={0} max={k === 'from' || k === 'to' ? 23 : undefined} defaultValue={edit?.[k]} className="field" />)}

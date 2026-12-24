@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { seed } from '../data/seed'
+import { backfill, withSms, withUhid } from './extras'
 import { notices } from './notify'
 import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, LabTest, Delivery, Role, User } from '../types'
 import { addDays, applyCover, coverFor, today, usableUnits, nextToken, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
@@ -35,10 +36,10 @@ function stampBeds(a: Db, b: Db): Db {
   }) }
 }
 function useStore() {
-  const [db, setRaw] = useState<Db>(load)
+  const [db, setRaw] = useState<Db>(() => backfill(load()))
   // every change goes through here, so notifications follow from what changed
   const setDb = (change: (d: Db) => Db) => setRaw(d => {
-    const next = stampBeds(d, change(d)), fresh = notices(d, next)
+    const next = withSms(d, withUhid(stampBeds(d, change(d)))), fresh = notices(d, next)
     return fresh.length ? { ...next, notices: [...fresh, ...next.notices].slice(0, 100) } : next
   })
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* storage full or blocked */ } }, [db])
@@ -101,7 +102,7 @@ function useStore() {
   const update = (change: (d: Db) => Partial<Db>, message: string) => setDb(d => log({ ...d, ...change(d) }, message))
   const bill = (d: Db, patientId: string, title: string, amount: number) =>
     [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, ...applyCover(amount, coverFor(d, patientId)), date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
-  const reset = () => setRaw(seed)
+  const reset = () => setRaw(backfill(seed))
 
   // Ambulance dispatch
   const dispatch = (requestId: string, vehicleId: string) => setDb(d => {

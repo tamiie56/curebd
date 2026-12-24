@@ -1,6 +1,6 @@
 export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING' | 'LAB_TECH' | 'RADIOLOGY' | 'DELIVERY' | 'DIETARY' | 'DRIVER' | 'SECURITY'
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
-export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
+export interface Doctor { bmdcNo?: string; id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
 export interface Cover { partner: string; policyId: string; discount: number }
 export interface Claim extends Cover { covered: number; status: 'PENDING' | 'APPROVED' | 'SETTLED' }
 export interface Patient { cover?: Cover; id: string; name: string; age?: number; blood?: string; allergies?: string; emergency?: string; address?: string; nid?: string; gender?: 'Male' | 'Female' | 'Other'; regNo?: string; family?: { name: string; relation: string; blood: string }[]; phone?: string }
@@ -39,7 +39,7 @@ export interface Laundry { id: string; item: string; ward: string; sent: number;
 export interface Waste { id: string; date: string; ward: string; category: string; kg: number; handler: string; at: string }
 export interface Transport { id: string; kind: 'Wheelchair' | 'Stretcher'; patient: string; from: string; to: string; urgent: boolean; status: 'REQUESTED' | 'ASSIGNED' | 'DONE'; porter?: string; by: string; at: string; doneAt?: string }
 export interface AuditLog { id: string; at: string; text: string }
-export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency'; status: 'Available' | 'Occupied' | 'Dirty' | 'Cleaning' | 'Reserved'; cleaner?: string; dirtyAt?: string; readyAt?: string }
+export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency' | 'NICU' | 'PICU' | 'Dialysis / Day care'; status: 'Available' | 'Occupied' | 'Dirty' | 'Cleaning' | 'Reserved'; cleaner?: string; dirtyAt?: string; readyAt?: string }
 export interface Sale { id: string; date: string; lines: { name: string; qty: number; price: number }[]; total: number; received: number }
 export interface Notice { id: string; to: string; text: string; at: string; read: string[] }
 export interface Leave { id: string; userId: string; from: string; to: string; reason: string; status: 'Pending' | 'Approved' | 'Rejected' }
@@ -50,7 +50,9 @@ export interface Ticket { id: string; assetId: string; issue: string; by: string
 export interface Certificate { id: string; type: 'Birth' | 'Death' | 'Fitness' | 'Discharge'; at: string; by: string; data: Record<string, string> }
 export interface Feedback { id: string; name: string; kind: string; text: string; rating: number; department?: string; reply?: string; status: 'OPEN' | 'ASSIGNED' | 'RESOLVED' }
 export interface Entry { id: string; at: string; by: string; ref: string; data: Record<string, string> }
+export interface Sms { id: string; at: string; to: string; phone: string; channel: 'SMS' | 'WhatsApp'; text: string }
 export interface Db {
+  sms: Sms[]
   trips: Record<string, string>; clearances: Record<string, string>; gateOut: Record<string, string>
   fuel: Entry[]; parking: Entry[]; rounds: Entry[]; fluids: Entry[]; transfers: Entry[]; returns: Entry[]; matches: Entry[]
   suppliers: Supplier[]; purchases: PurchaseOrder[]; general: Record<string, number>; assets: Asset[]; tickets: Ticket[]; certificates: Certificate[]; feedback: Feedback[]; rates: { hospital: number; lab: number }

@@ -15,15 +15,17 @@ export default function Pharmacy() {
   const { count, subtotal } = useCart()
   const [q, setQ] = useState(useSearchParams()[0].get('q') ?? '')
   const [cat, setCat] = useState('All')
+  const [optical, setOptical] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const [rx, setRx] = useState(false)
   const term = q.trim().toLowerCase()
-  const list = db.medicines.filter(m => m.expiry >= today() && (cat === 'All' || (cat === 'Prescription' ? m.prescriptionRequired : m.category === cat)) && `${m.name} ${m.generic}`.toLowerCase().includes(term))
+  const list = db.medicines.filter(m => m.expiry >= today() && (m.category === 'Optical') === optical && (cat === 'All' || (optical ? m.generic === cat : cat === 'Prescription' ? m.prescriptionRequired : m.category === cat)) && `${m.name} ${m.generic}`.toLowerCase().includes(term))
   return <main className="mx-auto max-w-6xl px-4 py-6 pb-24">
     <div className="flex items-center gap-3"><div className="relative flex-1"><Search size={18} className="absolute left-4 top-3.5 text-slate-400" />
       <input className="field !rounded-full !pl-11" aria-label="Search medicine" placeholder={t('Search by brand or generic name')} value={q} onChange={e => setQ(e.target.value)} /></div>
       <button onClick={() => setDrawer(true)} aria-label={`Open cart, ${count} items`} className="relative rounded-full bg-white p-3"><ShoppingCart />{count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-accent px-1.5 text-xs font-bold text-white">{count}</span>}</button></div>
-    <div className="my-4 flex gap-2 overflow-x-auto">{cats.map(c => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${cat === c ? 'bg-primary text-white' : 'bg-white'}`}>{c}</button>)}</div>
+    <div className="mt-4 flex gap-6 border-b">{['Medicines', 'Optical / Eye-care store'].map((label, i) => <button key={label} aria-pressed={optical === !!i} onClick={() => { setOptical(!!i); setCat('All') }} className={`border-b-2 pb-2 font-bold ${optical === !!i ? 'border-primary text-primary' : 'border-transparent'}`}>{label}</button>)}</div>
+    <div className="my-4 flex gap-2 overflow-x-auto">{(optical ? ['All', 'Frames', 'Glasses', 'Lenses'] : cats).map(c => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${cat === c ? 'bg-primary text-white' : 'bg-white'}`}>{c}</button>)}</div>
     <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-primary to-accent p-6 text-ink">
       <div><h1 className="text-3xl font-extrabold">{t('Medicine at your door')}</h1><p className="font-medium">Use code CURE10 for 10% off your cart.</p></div>
       <button onClick={() => setRx(true)} className="btn flex items-center gap-2 !bg-white !text-ink"><Upload size={16} />Upload Prescription to Order</button></section>

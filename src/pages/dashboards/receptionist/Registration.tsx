@@ -15,7 +15,9 @@ export default function Registration() {
     if (same) return setError(`This NID is already registered to ${same.name} (${same.regNo}).`)
     const family = db.patients.find(p => p.id !== edit?.id && p.phone === f.phone && p.name.toLowerCase() === f.name.toLowerCase())
     if (family) return setError(`${family.name} with this phone is already on file. Use Edit on that record.`)
-    const patient: Patient = { ...edit, id: edit?.id ?? uid(), regNo: edit?.regNo ?? `CBD-${String(Date.now()).slice(-6)}`, name: f.name, phone: f.phone, nid: f.nid || undefined,
+    const shared = db.patients.find(p => p.id !== edit?.id && p.phone === f.phone)
+    if (shared && !confirm(`This phone number is already used by ${shared.name} (${shared.regNo}). Register ${f.name} as a different person?`)) return
+    const patient: Patient = { ...edit, id: edit?.id ?? uid(), regNo: edit?.regNo, name: f.name, phone: f.phone, nid: f.nid || undefined,
       age: f.age ? +f.age : undefined, gender: f.gender as Patient['gender'], blood: f.blood || undefined, emergency: `${f.eName}, ${f.ePhone}`, address: f.address, allergies: f.allergies || undefined }
     update(d => ({ patients: edit ? d.patients.map(p => p.id === patient.id ? patient : p) : [...d.patients, patient] }), `${edit ? 'Updated' : 'Registered'} ${patient.name}`)
     setEdit(null); setError(''); setCard(patient.id); form.reset()
