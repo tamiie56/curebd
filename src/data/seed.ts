@@ -1,0 +1,29 @@
+import type { Db, Role, Medicine } from '../types'
+const user = (id: string, name: string, role: Role) => ({ id, name, role, email: `${role.toLowerCase()}@curebd.com`, password: 'demo123' })
+const med = (id: string, name: string, generic: string, brand: string, category: string, price: number, stock: number, rx = false): Medicine =>
+  ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx })
+export const seed: Db = {
+  users: [user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
+    user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT')],
+  doctors: [
+    { id: 'd1', name: 'Dr. Farhana Rahman', specialty: 'Cardiology', chamber: 'Sat–Thu, 5–9 PM, Dhanmondi', fee: 1200, rating: 4.9 },
+    { id: 'd2', name: 'Dr. Ariful Haque', specialty: 'Medicine', chamber: 'Sat–Wed, 4–8 PM, Uttara', fee: 800, rating: 4.7 },
+    { id: 'd3', name: 'Dr. Sharmin Sultana', specialty: 'Gynecology', chamber: 'Sun–Thu, 6–9 PM, Mirpur', fee: 1000, rating: 4.8 },
+    { id: 'd4', name: 'Dr. Imran Kabir', specialty: 'Pediatrics', chamber: 'Sat–Thu, 10 AM–1 PM, Chattogram', fee: 700, rating: 4.6 }],
+  patients: [{ id: 'p1', name: 'Nusrat Jahan', age: 29, blood: 'B+' }, { id: 'p2', name: 'Abdul Karim', age: 61, blood: 'O+' }],
+  appointments: [{ id: 'a1', patientId: 'p1', doctorId: 'd1', date: '2026-12-27', time: '5:30 PM', status: 'Confirmed' },
+    { id: 'a2', patientId: 'p2', doctorId: 'd2', date: '2026-12-28', time: '4:15 PM', status: 'Pending' }],
+  prescriptions: [{ id: 'rx1', patientId: 'p1', doctorId: 'd1', date: '2026-12-20', medicines: 'Napa 500mg 1+0+1', advice: 'Rest, drink water' }],
+  admissions: [{ id: 'ad1', patientId: 'p2', unit: 'Cabin 204', type: 'Cabin', since: '2026-12-22' }],
+  labTests: [{ id: 'l1', patientId: 'p1', test: 'CBC', price: 500, status: 'Ready' }, { id: 'l2', patientId: 'p2', test: 'Lipid profile', price: 1200, status: 'Pending' }],
+  medicines: [
+    med('m1', 'Napa 500', 'Paracetamol', 'Beximco', 'Pain & fever', 12, 500),
+    med('m2', 'Seclo 20', 'Omeprazole', 'Square', 'Gastric', 70, 240),
+    med('m3', 'Monas 10', 'Montelukast', 'Acme', 'Respiratory', 175, 90, true),
+    med('m4', 'Zimax 500', 'Azithromycin', 'Square', 'Antibiotic', 210, 60, true),
+    med('m5', 'Fexo 120', 'Fexofenadine', 'Square', 'Allergy', 90, 150),
+    med('m6', 'Losectil 20', 'Omeprazole', 'Incepta', 'Gastric', 60, 8)],
+  cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
+  ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'Dispatched' }],
+  logs: [], sessionId: null,
+}

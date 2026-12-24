@@ -1,0 +1,24 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import PublicLayout from './layouts/PublicLayout'
+import DashboardLayout from './layouts/DashboardLayout'
+import RoleSwitcher from './components/RoleSwitcher'
+import Home from './pages/public/Home'
+import Pharmacy from './pages/pharmacy/Pharmacy'
+import Auth from './pages/Auth'
+import Admin from './pages/dashboards/admin'
+import Doctor from './pages/dashboards/doctor'
+import Nurse from './pages/dashboards/nurse'
+import Staff from './pages/dashboards/staff'
+import PharmacyAdmin from './pages/dashboards/pharmacy-admin'
+import Patient from './pages/dashboards/patient'
+import { home } from './context/CureContext'
+import type { Role } from './types'
+const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient]]
+export default function App() {
+  return <><Routes>
+    <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/pharmacy" element={<Pharmacy />} /></Route>
+    <Route path="/auth" element={<Auth />} />
+    {panels.map(([role, Page]) => <Route key={role} path={`${home[role]}/*`} element={<DashboardLayout role={role} />}><Route path="*" element={<Page />} /></Route>)}
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes><RoleSwitcher /></>
+}

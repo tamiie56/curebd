@@ -1,0 +1,19 @@
+export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT'
+export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
+export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number }
+export interface Patient { id: string; name: string; age?: number; blood?: string; phone?: string }
+export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Done' }
+export interface Prescription { id: string; patientId: string; doctorId: string; date: string; medicines: string; advice: string }
+export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string }
+export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready' }
+export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean }
+export interface CartItem { medicineId: string; qty: number }
+export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string }
+export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean }
+export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: string }
+export interface AuditLog { id: string; at: string; text: string }
+export interface Db {
+  users: User[]; doctors: Doctor[]; patients: Patient[]; appointments: Appointment[]; prescriptions: Prescription[]
+  admissions: Admission[]; labTests: LabTest[]; medicines: Medicine[]; cart: CartItem[]; orders: Order[]
+  invoices: Invoice[]; ambulance: Ambulance[]; logs: AuditLog[]; sessionId: string | null
+}
