@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { seed } from '../data/seed'
+import { notices } from './notify'
 import type { AmbulanceType, Appointment, BloodRequest, Db, Donor, ErCase, Order, Role, User } from '../types'
 import { addDays, today, usableUnits, DONOR_GAP_DAYS, SHELF_DAYS } from '../utils'
 
@@ -18,7 +19,12 @@ const load = (): Db => {
   } catch { return seed }
 }
 function useStore() {
-  const [db, setDb] = useState<Db>(load)
+  const [db, setRaw] = useState<Db>(load)
+  // every change goes through here, so notifications follow from what changed
+  const setDb = (change: (d: Db) => Db) => setRaw(d => {
+    const next = change(d), fresh = notices(d, next)
+    return fresh.length ? { ...next, notices: [...fresh, ...next.notices].slice(0, 100) } : next
+  })
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* storage full or blocked */ } }, [db])
   const log = (d: Db, text: string): Db => ({ ...d, logs: [{ id: uid(), at: new Date().toISOString(), text }, ...d.logs].slice(0, 50) })
   const user = db.users.find(u => u.id === db.sessionId) ?? null
@@ -46,7 +52,7 @@ function useStore() {
     if (qty >= stock) return d
     return { ...d, cart: [...d.cart.filter(c => c.medicineId !== medicineId), { medicineId, qty: qty + 1 }] }
   })
-  const book = (a: { doctorId: string; date: string; time: string; name: string; phone: string }): Appointment | null => {
+  const book = (a: { doctorId: string; date: string; time: string; name: string; phone: string; mode?: 'video' }): Appointment | null => {
     if (db.appointments.some(x => x.status !== 'Cancelled' && x.doctorId === a.doctorId && x.date === a.date && x.time === a.time)) return null
     const patientId = user?.role === 'PATIENT' ? user.id : uid()
     const token = db.appointments.filter(x => x.doctorId === a.doctorId && x.date === a.date).length + 1
@@ -78,7 +84,7 @@ function useStore() {
   const update = (change: (d: Db) => Partial<Db>, message: string) => setDb(d => log({ ...d, ...change(d) }, message))
   const bill = (d: Db, patientId: string, title: string, amount: number) =>
     [{ id: 'INV-' + uid().slice(-6).toUpperCase(), patientId, title, amount, paid: false, date: new Date().toLocaleDateString('en-GB') }, ...d.invoices]
-  const reset = () => setDb(seed)
+  const reset = () => setRaw(seed)
 
   // Ambulance dispatch
   const dispatch = (requestId: string, vehicleId: string) => setDb(d => {

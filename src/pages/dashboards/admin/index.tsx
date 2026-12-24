@@ -6,6 +6,7 @@ import { today, usableUnits, BLOOD_GROUPS, LOW_STOCK } from '../../../utils'
 import Team from './Team'
 import Billing from './Billing'
 import Theatre from './Theatre'
+import HR from './HR'
 import BloodDesk from '../../../components/BloodDesk'
 import AmbulanceDispatch from '../../../components/AmbulanceDispatch'
 export default function Admin() {
@@ -14,6 +15,7 @@ export default function Admin() {
   if (page === 'team') return <Team />
   if (page === 'billing') return <Billing />
   if (page === 'beds') return <BedGrid />
+  if (page === 'hr') return <HR />
   if (page === 'ot') return <Theatre />
   if (page === 'blood-bank') return <BloodDesk />
   if (page === 'ambulance') return <AmbulanceDispatch />

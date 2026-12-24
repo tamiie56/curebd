@@ -2,14 +2,14 @@ export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATI
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
 export interface Doctor { id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string }
 export interface Patient { id: string; name: string; age?: number; blood?: string; allergies?: string; emergency?: string; address?: string; family?: { name: string; relation: string; blood: string }[]; phone?: string }
-export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Checked-in' | 'In Consultation' | 'Done' | 'Cancelled'; token?: number; name?: string; phone?: string }
+export interface Appointment { id: string; patientId: string; doctorId: string; date: string; time: string; status: 'Pending' | 'Confirmed' | 'Checked-in' | 'In Consultation' | 'Done' | 'Cancelled'; token?: number; name?: string; phone?: string; mode?: 'video' }
 export interface Prescription { id: string; patientId: string; doctorId: string; date: string; medicines: string; advice: string; items?: RxItem[]; tests?: string[] }
 export interface RxItem { name: string; dose: string; days: number; meal: string }
 export interface Vital { id: string; patientId: string; at: string; bp: string; pulse: string; temp: string; spo2: string; sugar: string }
 export interface Note { id: string; at: string; by: string; text: string }
 export interface Alert { id: string; at: string; doctorId: string; text: string; seen: boolean }
 export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string; discharged?: string }
-export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string }
+export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready'; result?: string; home?: string }
 export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string; batch: string; expiry: string; cost: number }
 export interface CartItem { medicineId: string; qty: number }
 export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string; note?: string }
@@ -28,7 +28,10 @@ export interface ErCase { id: string; patientId: string; complaint: string; prio
 export interface AuditLog { id: string; at: string; text: string }
 export interface Bed { id: string; type: 'General Ward' | 'Cabin' | 'ICU' | 'Emergency'; status: 'Available' | 'Occupied' | 'Cleaning' | 'Reserved' }
 export interface Sale { id: string; date: string; lines: { name: string; qty: number; price: number }[]; total: number; received: number }
+export interface Notice { id: string; to: string; text: string; at: string; read: string[] }
+export interface Leave { id: string; userId: string; from: string; to: string; reason: string; status: 'Pending' | 'Approved' | 'Rejected' }
 export interface Db {
+  notices: Notice[]; chats: { id: string; apptId: string; from: string; text: string }[]; leaves: Leave[]; attendance: Record<string, string>; roster: Record<string, string>; salaries: Record<string, number>
   sales: Sale[]
   vehicles: Vehicle[]; bloodStock: BloodBatch[]; donors: Donor[]; bloodRequests: BloodRequest[]; surgeries: Surgery[]; erCases: ErCase[]
   beds: Bed[]; vitals: Vital[]; given: string[]; notes: Note[]; alerts: Alert[]

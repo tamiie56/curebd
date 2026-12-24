@@ -4,6 +4,7 @@ import { useCure } from '../../../context/CureContext'
 import { Board } from '../../../components/ui'
 import { today } from '../../../utils'
 import Consult from './Consult'
+import CallRoom from '../../../components/CallRoom'
 import type { Appointment } from '../../../types'
 export default function Doctor() {
   const { db, user, update } = useCure()
@@ -17,9 +18,10 @@ export default function Doctor() {
     <div className="flex flex-wrap gap-2">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => <button key={d} aria-pressed={me.days.includes(i)} onClick={() => patch({ days: me.days.includes(i) ? me.days.filter(x => x !== i) : [...me.days, i] }, 'Chamber days updated')} className={`rounded-xl border px-3 py-2 text-sm ${me.days.includes(i) ? 'border-accent bg-accent/20 font-bold' : 'text-slate-500'}`}>{d} {me.days.includes(i) ? 'On' : 'Off'}</button>)}</div>
     {(['from', 'to'] as const).map(k => <label key={k} className="block text-sm">{k === 'from' ? 'Opens at' : 'Closes at'}<select className="field" value={me[k]} onChange={e => { const v = +e.target.value; if (k === 'from' ? v < me.to : v > me.from) patch({ [k]: v }, 'Chamber hours updated') }}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{h}:00</option>)}</select></label>)}</div> : <p>No chamber profile found.</p>
   const current = mine.find(a => a.id === open)
+  if (current?.mode === 'video') return <CallRoom key={current.id} apptId={current.id} peer={name(current)} onEnd={() => setOpen('')}><Consult appt={current} onBack={() => setOpen('')} /></CallRoom>
   if (current) return <Consult key={current.id} appt={current} onBack={() => setOpen('')} />
   const start = (a: Appointment) => { if (a.status !== 'Done') update(d => ({ appointments: d.appointments.map(x => x.id === a.id ? { ...x, status: 'In Consultation' as const } : x) }), 'Consultation started'); setOpen(a.id) }
-  const row = (a: Appointment) => <li key={a.id} className="flex justify-between gap-2 py-2 text-sm"><span><b>{name(a)}</b><br />{a.date}, {a.time}</span><button className="text-primary" onClick={() => start(a)}>{a.status === 'Done' ? 'View' : 'Consult'}</button></li>
+  const row = (a: Appointment) => <li key={a.id} className="flex justify-between gap-2 py-2 text-sm"><span><b>{name(a)}</b><br />{a.date}, {a.time}{a.mode === 'video' && ', video'}</span><button className="text-primary" onClick={() => start(a)}>{a.status === 'Done' ? 'View' : 'Consult'}</button></li>
   const now = mine.filter(a => a.date === today())
   const alerts = db.alerts.filter(a => a.doctorId === user?.id && !a.seen)
   const reports = db.labTests.filter(l => l.status === 'Ready' && mine.some(a => a.patientId === l.patientId))

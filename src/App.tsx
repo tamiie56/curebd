@@ -7,6 +7,7 @@ import Pharmacy from './pages/pharmacy/Pharmacy'
 import BookAppointment from './pages/public/BookAppointment'
 import Checkout from './pages/pharmacy/Checkout'
 import Auth from './pages/Auth'
+import LabTests from './pages/public/LabTests'
 import BloodBank from './pages/public/BloodBank'
 import Admin from './pages/dashboards/admin'
 import Doctor from './pages/dashboards/doctor'
@@ -19,7 +20,7 @@ import type { Role } from './types'
 const panels: [Role, () => JSX.Element][] = [['ADMIN', Admin], ['DOCTOR', Doctor], ['NURSE', Nurse], ['STAFF', Staff], ['PHARMACIST', PharmacyAdmin], ['PATIENT', Patient]]
 export default function App() {
   return <><Routes>
-    <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/pharmacy" element={<Pharmacy />} /><Route path="/pharmacy/checkout" element={<Checkout />} /><Route path="/book-appointment" element={<BookAppointment />} /><Route path="/blood-bank" element={<BloodBank />} /></Route>
+    <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/pharmacy" element={<Pharmacy />} /><Route path="/pharmacy/checkout" element={<Checkout />} /><Route path="/book-appointment" element={<BookAppointment />} /><Route path="/lab-tests" element={<LabTests />} /><Route path="/blood-bank" element={<BloodBank />} /></Route>
     <Route path="/auth" element={<Auth />} />
     {panels.map(([role, Page]) => <Route key={role} path={`${home[role]}/*`} element={<DashboardLayout role={role} />}><Route path="*" element={<Page />} /></Route>)}
     <Route path="*" element={<Navigate to="/" replace />} />

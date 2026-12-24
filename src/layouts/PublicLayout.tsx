@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Menu, ChevronDown } from 'lucide-react'
 import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
-const links = [['Home', '/'], ['Doctors', '/#doctors'], ['Departments', '/#departments'], ['Lab Tests', '/#lab'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/#about']]
+const links = [['Home', '/'], ['Doctors', '/#doctors'], ['Departments', '/#departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/#about']]
 export default function PublicLayout() {
   const { user, logout } = useCure()
   const { pathname, hash, key } = useLocation()

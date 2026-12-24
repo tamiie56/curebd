@@ -14,6 +14,7 @@ export default function BookAppointment() {
   const [time, setTime] = useState('')
   const [name, setName] = useState(me?.name ?? '')
   const [phone, setPhone] = useState(me?.phone ?? '')
+  const [video, setVideo] = useState(false)
   const [done, setDone] = useState<Appointment | null>(null)
   const [error, setError] = useState('')
   const doc = db.doctors.find(d => d.id === docId)
@@ -21,17 +22,19 @@ export default function BookAppointment() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!free.includes(time)) return setError('Choose an available time slot.')
-    const a = book({ doctorId: docId, date, time, name: name.trim(), phone })
+    const a = book({ doctorId: docId, date, time, name: name.trim(), phone, mode: video ? 'video' : undefined })
     if (a) setDone(a); else setError('That slot was just taken. Choose another.')
   }
   if (done && doc) return <main className="mx-auto max-w-md px-4 py-10 pb-24">
     <div id="slip" className="panel space-y-2"><h1 className="text-xl font-extrabold">CureBD appointment slip</h1>
       <p className="text-5xl font-extrabold text-primary">Token {done.token}</p>
-      {[['Patient', done.name], ['Phone', done.phone], ['Doctor', doc.name], ['Department', doc.specialty], ['Date', done.date], ['Time', done.time], ['Fee', tk(doc.fee)], ['Reference', done.id.toUpperCase()]].map(([k, v]) =>
+      {[['Patient', done.name], ['Phone', done.phone], ['Doctor', doc.name], ['Department', doc.specialty], ['Date', done.date], ['Time', done.time], ['Visit', done.mode === 'video' ? 'Video consultation' : 'In chamber'], ['Fee', tk(doc.fee)], ['Reference', done.id.toUpperCase()]].map(([k, v]) =>
         <p key={k} className="flex justify-between gap-4 border-t pt-2"><span className="text-slate-500">{k}</span><b>{v}</b></p>)}</div>
     <div className="mt-4 flex gap-3"><button className="btn" onClick={() => window.print()}>Print slip</button><button onClick={() => { setDone(null); setTime('') }}>Book another</button></div></main>
   return <main className="mx-auto max-w-xl px-4 py-10 pb-24"><h1 className="mb-5 text-3xl font-extrabold">Book an appointment</h1>
     <form onSubmit={submit} className="panel space-y-4">
+      <fieldset className="flex gap-5 text-sm font-bold"><legend className="sr-only">Visit type</legend>{['In-person chamber', 'Video Consultation'].map((n, i) => <label key={n} className="flex gap-2"><input type="radio" name="mode" checked={video === !!i} onChange={() => setVideo(!!i)} />{n}</label>)}</fieldset>
+      {video && !me && <p className="text-sm text-slate-500">Sign in as a patient first so you can join the call.</p>}
       <select required aria-label="Department" className="field" value={dep} onChange={e => { setDep(e.target.value); setDoc(''); setTime('') }}>
         <option value="">Select department</option>{[...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s}>{s}</option>)}</select>
       <select required aria-label="Doctor" className="field" value={docId} onChange={e => { setDoc(e.target.value); setTime('') }}>

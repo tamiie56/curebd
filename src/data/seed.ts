@@ -47,6 +47,7 @@ export const seed: Db = {
     Array.from({ length: n }, (_, i): Bed => { const id = `${p} ${type === 'Cabin' ? 201 + i : i + 1}`; return { id, type, status: id === 'Cabin 204' ? 'Occupied' : i === 1 ? 'Cleaning' : i === 2 ? 'Reserved' : 'Available' } })),
   vitals: [], given: [], notes: [], alerts: [],
   sales: [],
+  notices: [], chats: [], leaves: [], attendance: {}, roster: {}, salaries: {},
   cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'DISPATCHED', vehicleId: 'v1' }],
   vehicles: [
