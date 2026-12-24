@@ -6,9 +6,9 @@ export interface Appointment { id: string; patientId: string; doctorId: string; 
 export interface Prescription { id: string; patientId: string; doctorId: string; date: string; medicines: string; advice: string }
 export interface Admission { id: string; patientId: string; unit: string; type: 'Ward' | 'Cabin' | 'ICU'; since: string }
 export interface LabTest { id: string; patientId: string; test: string; price: number; status: 'Pending' | 'Ready' }
-export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean }
+export interface Medicine { id: string; name: string; generic: string; brand: string; category: string; price: number; stock: number; prescriptionRequired: boolean; pack: string }
 export interface CartItem { medicineId: string; qty: number }
-export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string }
+export interface Order { id: string; patientId: string; items: CartItem[]; total: number; status: string; name: string; phone: string; address: string; payment: string; date: string; prescription?: string }
 export interface Invoice { id: string; patientId: string; title: string; amount: number; paid: boolean }
 export interface Ambulance { id: string; caller: string; phone: string; pickup: string; status: string }
 export interface AuditLog { id: string; at: string; text: string }

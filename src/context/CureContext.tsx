@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { seed } from '../data/seed'
-import type { Appointment, Db, Role, User } from '../types'
+import type { Appointment, Db, Order, Role, User } from '../types'
 
 const KEY = 'curebd-db-v2'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 const load = (): Db => {
-  try { return { ...seed, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return seed }
+  try {
+    const saved: Partial<Db> = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return { ...seed, ...saved, medicines: seed.medicines.map(m => ({ ...m, stock: saved.medicines?.find(x => x.id === m.id)?.stock ?? m.stock })) }
+  } catch { return seed }
 }
 function useStore() {
   const [db, setDb] = useState<Db>(load)
@@ -49,8 +52,24 @@ function useStore() {
     setDb(d => log({ ...d, ambulance: [{ id: uid(), caller, phone, pickup, status: 'Requested' }, ...d.ambulance] }, `Ambulance requested by ${caller}`))
   const requestTest = (test: string, price: number) =>
     setDb(d => ({ ...d, labTests: [...d.labTests, { id: uid(), patientId: d.sessionId!, test, price, status: 'Pending' }] }))
+  const setQty = (medicineId: string, qty: number) => setDb(d => {
+    const max = d.medicines.find(m => m.id === medicineId)?.stock ?? 0
+    return { ...d, cart: d.cart.flatMap(c => c.medicineId !== medicineId ? [c] : qty > 0 ? [{ ...c, qty: Math.min(qty, max) }] : []) }
+  })
+  const placeOrder = (info: Pick<Order, 'name' | 'phone' | 'address' | 'payment' | 'total' | 'prescription'>, fromCart: boolean): string => {
+    const id = 'ORD-' + uid().slice(-6).toUpperCase()
+    const patientId = user?.role === 'PATIENT' ? user.id : 'guest'
+    setDb(d => {
+      const items = fromCart ? d.cart : []
+      const order: Order = { ...info, id, patientId, items, date: new Date().toLocaleDateString('en-GB'), status: fromCart ? 'Pending' : 'Prescription review' }
+      return log({ ...d, orders: [order, ...d.orders], cart: fromCart ? [] : d.cart,
+        medicines: d.medicines.map(m => ({ ...m, stock: m.stock - (items.find(i => i.medicineId === m.id)?.qty ?? 0) })) }, `Order ${id} placed`)
+    })
+    return id
+  }
+  const setOrderStatus = (id: string, status: string) => setDb(d => ({ ...d, orders: d.orders.map(o => o.id === id ? { ...o, status } : o) }))
   const reset = () => setDb(seed)
-  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, reset }
+  return { db, setDb, user, login, signup, logout, switchRole, addToCart, book, requestAmbulance, requestTest, setQty, placeOrder, setOrderStatus, reset }
 }
 const Ctx = createContext<ReturnType<typeof useStore> | null>(null)
 export function CureProvider({ children }: { children: ReactNode }) {

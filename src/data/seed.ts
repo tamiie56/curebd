@@ -1,7 +1,7 @@
 import type { Db, Role, Medicine } from '../types'
 const user = (id: string, name: string, role: Role) => ({ id, name, role, email: `${role.toLowerCase()}@curebd.com`, password: 'demo123' })
-const med = (id: string, name: string, generic: string, brand: string, category: string, price: number, stock: number, rx = false): Medicine =>
-  ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx })
+const med = (id: string, name: string, generic: string, brand: string, category: string, price: number, stock: number, rx = false, pack = '10 tablets'): Medicine =>
+  ({ id, name, generic, brand, category, price, stock, prescriptionRequired: rx, pack })
 export const seed: Db = {
   users: [user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT')],
@@ -20,12 +20,22 @@ export const seed: Db = {
   admissions: [{ id: 'ad1', patientId: 'p2', unit: 'Cabin 204', type: 'Cabin', since: '2026-12-22' }],
   labTests: [{ id: 'l1', patientId: 'p1', test: 'CBC', price: 500, status: 'Ready' }, { id: 'l2', patientId: 'p2', test: 'Lipid profile', price: 1200, status: 'Pending' }],
   medicines: [
-    med('m1', 'Napa 500', 'Paracetamol', 'Beximco', 'Pain & fever', 12, 500),
-    med('m2', 'Seclo 20', 'Omeprazole', 'Square', 'Gastric', 70, 240),
-    med('m3', 'Monas 10', 'Montelukast', 'Acme', 'Respiratory', 175, 90, true),
-    med('m4', 'Zimax 500', 'Azithromycin', 'Square', 'Antibiotic', 210, 60, true),
-    med('m5', 'Fexo 120', 'Fexofenadine', 'Square', 'Allergy', 90, 150),
-    med('m6', 'Losectil 20', 'Omeprazole', 'Incepta', 'Gastric', 60, 8)],
+    med('m1', 'Napa 500', 'Paracetamol', 'Beximco', 'OTC', 12, 500),
+    med('m2', 'Seclo 20', 'Omeprazole', 'Square', 'OTC', 70, 240),
+    med('m3', 'Monas 10', 'Montelukast', 'Acme', 'Prescription', 175, 90, true),
+    med('m4', 'Zimax 500', 'Azithromycin', 'Square', 'Prescription', 210, 60, true),
+    med('m5', 'Fexo 120', 'Fexofenadine', 'Square', 'OTC', 90, 150),
+    med('m6', 'Losectil 20', 'Omeprazole', 'Incepta', 'OTC', 60, 8),
+    med('m7', 'Meril Baby Lotion', 'Moisturising lotion', 'Square', 'Baby Care', 180, 40, false, '100 ml'),
+    med('m8', 'Supermom Diaper M', 'Baby diaper', 'Square', 'Baby Care', 650, 25, false, '32 pieces'),
+    med('m9', 'Sunscreen SPF 50', 'Sun protection', 'Square', 'Personal Care', 450, 30, false, '50 ml'),
+    med('m10', 'Antiseptic Hand Rub', 'Isopropyl alcohol', 'ACI', 'Personal Care', 120, 80, false, '200 ml'),
+    med('m11', 'Digital Thermometer', 'Thermometer', 'Omron', 'Devices', 350, 15, false, '1 unit'),
+    med('m12', 'BP Monitor', 'Blood pressure monitor', 'Omron', 'Devices', 2850, 9, false, '1 unit'),
+    med('m13', 'Ceevit 250', 'Vitamin C', 'Square', 'Vitamins', 19, 300, false, '10 tablets'),
+    med('m14', 'Calbo-D', 'Calcium + Vitamin D3', 'Square', 'Vitamins', 240, 120, false, '30 tablets'),
+    med('m15', 'Isabgol Husk', 'Psyllium husk', 'Hamdard', 'Herbal', 160, 50, false, '100 g'),
+    med('m16', 'Safi', 'Herbal syrup', 'Hamdard', 'Herbal', 150, 0, false, '200 ml')],
   cart: [], orders: [], invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
   ambulance: [{ id: 'am1', caller: 'Abdul Karim', phone: '01700-000000', pickup: 'Mohammadpur, Dhaka', status: 'Dispatched' }],
   logs: [], sessionId: null,
