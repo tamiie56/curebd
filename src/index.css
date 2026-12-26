@@ -176,3 +176,6 @@ label > .field { margin-top: .375rem; }
 @media screen and (min-width: 1024px) {
   .site header nav.max-w-6xl { width: 100%; max-width: min(90rem, 86vw); padding-inline: 1.75rem; }
 }
+/* hero fills exactly one screen on every device */
+.site .hero { min-height: 100vh; min-height: 100svh; }
+.site .top-strip ~ header ~ main .hero { min-height: calc(100vh - 2.125rem); min-height: calc(100svh - 2.125rem); }
