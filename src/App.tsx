@@ -94,7 +94,7 @@ export default function App() {
             <Route path="/pharmacy/checkout" element={<Checkout />} />
             <Route path="/book-appointment" element={<BookAppointment />} />
             <Route path="/lab-tests" element={<LabTests />} />
-            {['/privacy-policy', '/terms', '/refund-policy'].map(path => (
+            {['/privacy-policy', '/terms'].map(path => (
               <Route key={path} path={path} element={<Legal />} />
             ))}
             <Route path="/blood-bank" element={<BloodBank />} />

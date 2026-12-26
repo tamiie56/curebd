@@ -168,8 +168,7 @@ export default function PublicLayout() {
                 {t(
                   {
                     '/privacy-policy': 'Privacy Policy',
-                    '/terms': 'Terms & Condition',
-                    '/refund-policy': 'Refund Policy'
+                    '/terms': 'Terms & Condition'
                   }[pathname] ?? 'Appointment'
                 )}
               </span>

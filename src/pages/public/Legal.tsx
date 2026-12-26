@@ -23,13 +23,6 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
       ],
       ['Accuracy', 'Doctors, prices and schedules are sample information and may not be real.']
     ]
-  },
-  '/refund-policy': {
-    title: 'Refund Policy',
-    sections: [
-      ['No real payments', 'This demo does not collect money, so no real refund is issued.'],
-      ['Cancellations', 'You can cancel or reschedule appointments from the patient dashboard.']
-    ]
   }
 }
 

@@ -65,10 +65,6 @@ export default function Footer() {
             <Link to="/terms" className="hover:text-primary">
               Terms &amp; Condition
             </Link>
-            <span aria-hidden>/</span>
-            <Link to="/refund-policy" className="hover:text-primary">
-              Refund Policy
-            </Link>
           </nav>
           <p>&copy; {new Date().getFullYear()} CureBD</p>
           <p>
