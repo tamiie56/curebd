@@ -1,6 +1,7 @@
+import { useAvatar } from '../components/Avatar'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Menu, CircleUserRound } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
@@ -11,6 +12,7 @@ const more = [['About', '/about'], ['Specialized centres', '/centers'], ['Branch
 export default function PublicLayout() {
   const { user, logout } = useCure()
   const { db } = useCure()
+  const avatar = useAvatar(db.sessionId ?? 'guest')
   const [closed, setClosed] = useState('')
   const [strip, setStrip] = useState(() => { try { return !sessionStorage.getItem('curebd-strip-closed') } catch { return true } })
   const closeStrip = () => { setStrip(false); try { sessionStorage.setItem('curebd-strip-closed', '1') } catch { /* storage blocked */ } }
@@ -28,8 +30,8 @@ export default function PublicLayout() {
         <details key={pathname} className="relative" onMouseEnter={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = true }} onMouseLeave={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = false }}><summary onClick={e => { if (e.detail > 0 && matchMedia('(hover: hover)').matches) e.preventDefault() }} className={`cursor-pointer list-none whitespace-nowrap ${more.some(m => m[1] === pathname) ? 'font-bold text-primary' : 'hover:text-primary'}`}>More</summary>
           <div className="more-menu panel z-50 mt-3 flex flex-col !p-2 lg:absolute lg:right-0 lg:w-56 lg:shadow-xl">{more.map(([n, to]) => <Link key={to} to={to} className={`px-3 py-2.5 ${pathname === to ? 'font-bold text-primary' : 'hover:text-primary'}`}>{n}</Link>)}</div></details></div>
       <div className="flex items-center gap-4 text-sm font-bold lg:gap-6"><LangToggle /><ThemeToggle />
-        {user ? <details key={pathname} className="relative"><summary aria-label={`Profile of ${user.name}`} title={user.name} className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-[#0a2540] text-white"><CircleUserRound size={28} strokeWidth={1.5} /></summary>
-          <div className="panel absolute right-0 mt-2 w-40 space-y-3 !p-4 shadow-lg"><Link className="block" to={home[user.role]}>My panel</Link><button className="text-red-600" onClick={logout}>Sign out</button></div></details>
+        {user ? <details key={pathname} className="relative"><summary aria-label={`Profile of ${user.name}`} title={user.name} className="block h-11 w-11 cursor-pointer list-none overflow-hidden border-2 border-slate-200" style={{ borderRadius: '50%' }}><img src={avatar.src} alt="" className="h-full w-full object-cover" /></summary>
+          <div className="panel absolute right-0 mt-2 w-40 space-y-3 !p-4 shadow-lg"><label className="block cursor-pointer">Change photo<input type="file" accept="image/*" className="sr-only" onChange={avatar.upload} /></label><Link className="block" to={home[user.role]}>My panel</Link><button className="text-red-600" onClick={logout}>Sign out</button></div></details>
           : <Link to="/auth">{t('Sign In')}</Link>}
         <Link to="/book-appointment" className="btn !px-4">{t('Book')}<span className="hidden sm:inline">&nbsp;{t('Appointment')}</span></Link>
         <button className="lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>

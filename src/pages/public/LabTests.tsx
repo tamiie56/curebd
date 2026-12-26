@@ -7,8 +7,8 @@ import Footer from '../../components/Footer'
 const HOME_FEE = 300
 // name, price, details, can be collected at home
 const groups: [string, [string, number, string, boolean][]][] = [
-  ['Pathology', [['CBC', 500, 'Complete blood count', true], ['Blood sugar', 200, 'Fasting and after meal', true], ['Urine R/E', 300, 'Routine examination', true], ['Lipid profile', 1200, 'Cholesterol and triglycerides', true]]],
-  ['Imaging and cardiac', [['X-Ray', 600, 'One view', false], ['ECG', 400, '12 lead', false], ['CT Scan', 5000, 'One region, without contrast', false], ['MRI', 7000, 'One region, without contrast', false], ['USG', 1500, 'Whole abdomen', false]]],
+  ['Pathology', [['HbA1c', 900, '3 month sugar average', true], ['TSH', 800, 'Thyroid function', true], ['Creatinine', 400, 'Kidney function', true], ['SGPT', 450, 'Liver function', true], ['Dengue NS1', 500, 'Early dengue test', true], ['CBC', 500, 'Complete blood count', true], ['Blood sugar', 200, 'Fasting and after meal', true], ['Urine R/E', 300, 'Routine examination', true], ['Lipid profile', 1200, 'Cholesterol and triglycerides', true]]],
+  ['Imaging and cardiac', [['Ultrasonogram', 1500, 'Whole abdomen', false], ['Echocardiogram', 2500, 'Heart ultrasound', false], ['X-Ray', 600, 'One view', false], ['ECG', 400, '12 lead', false], ['CT Scan', 5000, 'One region, without contrast', false], ['MRI', 7000, 'One region, without contrast', false], ['USG', 1500, 'Whole abdomen', false]]],
   ['Packages', [['Full Body Checkup', 4500, 'CBC, sugar, lipid, liver, kidney, urine, ECG, chest X-Ray', false], ['Executive Health', 7500, 'Full body tests, thyroid, HbA1c, USG', false],
     ['Cardiac Package', 3800, 'Lipid profile, ECG, troponin, echocardiogram', false], ['Maternity Package', 3500, 'CBC, blood group, sugar, TSH, urine, USG', false]]]]
 

@@ -11,7 +11,7 @@ import FeedbackBox from '../../components/FeedbackBox'
 import Footer from '../../components/Footer'
 
 const departments = [['Cardiology', HeartPulse, 'Heart and blood pressure'], ['Neurology', Brain, 'Brain and nerves'], ['Pediatrics', Baby, 'Child health'], ['Orthopedics', Bone, 'Bones and joints'],
-  ['Gynecology', Flower2, 'Women’s health'], ['Dental', Smile, 'Teeth and gums'], ['Pathology Lab', FlaskConical, 'Blood and urine tests'], ['Emergency ICU', Siren, 'Open 24 hours']] as const
+  ['Gynecology', Flower2, 'Women’s health'], ['Dental', Smile, 'Teeth and gums'], ['Pathology Lab', FlaskConical, 'Blood and urine tests'], ['Emergency ICU', Siren, 'Open 24 hours'], ['Medicine', HeartPulse, 'Fever, diabetes, general illness'], ['Dermatology', Smile, 'Skin and hair'], ['ENT', Baby, 'Ear, nose and throat'], ['Eye Care', Brain, 'Vision and eye disease']] as const
 const packages = [['Basic health check', 'CBC, blood sugar, urine', 1200], ['Heart care', 'Lipid profile, ECG, troponin', 3200], ['Diabetes care', 'HbA1c, fasting sugar, creatinine', 1800]] as const
 const pic = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`
 const deptPhotos = ['1758691462123-8a17ae95d203', '1758691462667-f2fb90a067ff', '1758691462878-6edc3d3da1be', '1758691462413-b07dee2933fe', '1758691462651-611d730c5272', '1758691463582-11aea602cd4a', '1758691461990-03b49d969495', '1581056771107-24ca5f033842']
