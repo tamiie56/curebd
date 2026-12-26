@@ -166,3 +166,13 @@ label > .field { margin-top: .375rem; }
 @media screen and (min-width: 1024px) {
   .site .max-w-6xl { max-width: min(90rem, 86vw); padding-inline: 0; }
 }
+
+/* floating navbar */
+@media screen {
+  .site header { top: .75rem; margin-top: .75rem; margin-bottom: .75rem; background: transparent !important; border: 0 !important; backdrop-filter: none; }
+  .site header nav.max-w-6xl { position: relative; min-height: 5rem; width: calc(100% - 1rem); padding-inline: 1rem; border-radius: 14px; box-shadow: 0 8px 30px rgba(10,37,64,.16); }
+  .site header:has(~ main .hero) { margin-bottom: -5.75rem; }
+}
+@media screen and (min-width: 1024px) {
+  .site header nav.max-w-6xl { width: 100%; max-width: min(90rem, 86vw); padding-inline: 1.75rem; }
+}
