@@ -102,6 +102,7 @@ export default function App() {
           <Route path="/auth" element={<Auth />} />
           {panels.map(([role, Page]) => (
             <Route key={role} path={home[role]} element={<DashboardLayout role={role} />}>
+              <Route index element={<Page />} />
               <Route path="duty" element={<MyDuty />} />
               {Object.entries(extraPages)
                 .filter(([path]) => path.startsWith(`${home[role]}/`))
