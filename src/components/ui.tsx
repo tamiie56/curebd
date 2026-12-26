@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-export const Logo = () => <Link to="/" className="flex items-center gap-2 text-xl font-extrabold"><img src="/logo.png" alt="" className="h-9 w-9 rounded-lg" />CureBD</Link>
+export const Logo = () => <Link to="/" className="flex items-center gap-2 text-xl font-extrabold"><img src="/logo.svg" alt="" className="h-9 w-9 rounded-lg" />CureBD</Link>
 export const tk = (n: number) => '৳' + n.toLocaleString('en-BD')
 export function Board({ title, stats, head, rows }: { title: string; stats: [string, string | number][]; head: string[]; rows: (string | number)[][] }) {
   return <div className="space-y-5">

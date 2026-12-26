@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Menu, ChevronDown } from 'lucide-react'
+import { Menu, CircleUserRound } from 'lucide-react'
 import { home, useCure } from '../context/CureContext'
 import { Logo } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
 import { LangToggle, useLang } from '../lang'
 import HelpWidget from '../components/HelpWidget'
-const links = [['Home', '/'], ['Doctors', '/doctors'], ['Departments', '/departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/about']]
-const more = [['Surgery packages', '/surgery'], ['Specialized centres', '/centers'], ['Branches', '/branches'], ['Health news', '/news'], ['Careers', '/careers']]
+const links = [['Home', '/'], ['Doctors', '/doctors'], ['Departments', '/departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['Surgery Packages', '/surgery']]
+const more = [['About', '/about'], ['Specialized centres', '/centers'], ['Branches', '/branches'], ['Health news', '/news'], ['Careers', '/careers']]
 export default function PublicLayout() {
   const { user, logout } = useCure()
   const { db } = useCure()
@@ -25,10 +25,10 @@ export default function PublicLayout() {
     <nav className="bg-white mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"><Logo />
       <div className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:bg-transparent lg:p-0`}>
         {links.map(([n, to]) => <Link key={n} to={to} className={(to.includes('#') ? pathname + hash === to : pathname === to && !hash) ? 'font-bold text-primary' : 'hover:text-primary'}>{t(n)}</Link>)}
-        <details key={pathname} className="relative" onMouseEnter={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = true }} onMouseLeave={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = false }}><summary onClick={e => { if (e.detail > 0 && matchMedia('(hover: hover)').matches) e.preventDefault() }} className={`cursor-pointer list-none whitespace-nowrap ${more.some(m => m[1] === pathname) ? 'font-bold text-primary' : 'hover:text-primary'}`}>More ▾</summary>
+        <details key={pathname} className="relative" onMouseEnter={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = true }} onMouseLeave={e => { if (matchMedia('(hover: hover)').matches) e.currentTarget.open = false }}><summary onClick={e => { if (e.detail > 0 && matchMedia('(hover: hover)').matches) e.preventDefault() }} className={`cursor-pointer list-none whitespace-nowrap ${more.some(m => m[1] === pathname) ? 'font-bold text-primary' : 'hover:text-primary'}`}>More</summary>
           <div className="more-menu panel z-50 mt-3 flex flex-col !p-2 lg:absolute lg:right-0 lg:w-56 lg:shadow-xl">{more.map(([n, to]) => <Link key={to} to={to} className={`px-3 py-2.5 ${pathname === to ? 'font-bold text-primary' : 'hover:text-primary'}`}>{n}</Link>)}</div></details></div>
       <div className="flex items-center gap-4 text-sm font-bold lg:gap-6"><LangToggle /><ThemeToggle />
-        {user ? <details key={pathname} className="relative"><summary className="flex cursor-pointer list-none items-center gap-1"><span className="hidden sm:inline">{user.name.split(' ')[0]}</span><span className="sm:hidden">{user.name[0]}</span><ChevronDown size={14} /></summary>
+        {user ? <details key={pathname} className="relative"><summary aria-label={`Profile of ${user.name}`} title={user.name} className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-[#0a2540] text-white"><CircleUserRound size={28} strokeWidth={1.5} /></summary>
           <div className="panel absolute right-0 mt-2 w-40 space-y-3 !p-4 shadow-lg"><Link className="block" to={home[user.role]}>My panel</Link><button className="text-red-600" onClick={logout}>Sign out</button></div></details>
           : <Link to="/auth">{t('Sign In')}</Link>}
         <Link to="/book-appointment" className="btn !px-4">{t('Book')}<span className="hidden sm:inline">&nbsp;{t('Appointment')}</span></Link>
