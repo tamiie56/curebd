@@ -1,3 +1,4 @@
+import HeroText from '../../components/HeroText'
 import { branchIdsFor } from '../../data/hospital'
 import { useLang } from '../../lang'
 import { useState } from 'react'
@@ -66,7 +67,7 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
       <video className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline aria-hidden poster="https://assets.mixkit.co/videos/5630/5630-thumb-720-0.jpg" src="https://assets.mixkit.co/videos/5630/5630-720.mp4" />
       <div className="absolute inset-0 bg-[#0a2540]/75" />
       <div className={`${wrap} rise relative z-10 pb-16 pt-28`}>
-        <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">{t('Care that reaches you, from chamber to doorstep')}</h1>
+        <HeroText />
         <div className="relative mt-8 max-w-2xl text-ink">          <input className="field !py-4 !pl-5 shadow-xl" aria-label="Search" placeholder={t('Search doctor, specialty or medicine')} value={q} onChange={e => setQ(e.target.value)} />
           {q.trim() && <ul className="panel absolute inset-x-0 z-30 mt-2 !p-2 shadow-xl">{results.map(([n, s, to]) => <li key={to}><Link to={to} className="flex justify-between p-2 hover:bg-ice"><b>{n}</b><span className="text-slate-500">{s}</span></Link></li>)}
             {!results.length && <li className="p-2">Nothing matched. Try a specialty or generic name.</li>}</ul>}</div>
