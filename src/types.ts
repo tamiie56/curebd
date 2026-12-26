@@ -1,6 +1,7 @@
+import type { HospitalData } from './data/hospital'
 export type Role = 'ADMIN' | 'DOCTOR' | 'NURSE' | 'PHARMACIST' | 'STAFF' | 'PATIENT' | 'RECEPTIONIST' | 'ACCOUNTANT' | 'HOUSEKEEPING' | 'LAB_TECH' | 'RADIOLOGY' | 'DELIVERY' | 'DIETARY' | 'DRIVER' | 'SECURITY'
 export interface User { id: string; name: string; email: string; password: string; role: Role; phone?: string }
-export interface Doctor { bmdcNo?: string; id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
+export interface Doctor { branchIds?: string[]; bmdcNo?: string; id: string; name: string; specialty: string; chamber: string; fee: number; rating: number; degree: string; days: number[]; from: number; to: number; photo?: string; room?: string }
 export interface Cover { partner: string; policyId: string; discount: number }
 export interface Claim extends Cover { covered: number; status: 'PENDING' | 'APPROVED' | 'SETTLED' }
 export interface Patient { cover?: Cover; id: string; name: string; age?: number; blood?: string; allergies?: string; emergency?: string; address?: string; nid?: string; gender?: 'Male' | 'Female' | 'Other'; regNo?: string; family?: { name: string; relation: string; blood: string }[]; phone?: string }
@@ -51,7 +52,7 @@ export interface Certificate { id: string; type: 'Birth' | 'Death' | 'Fitness' |
 export interface Feedback { id: string; name: string; kind: string; text: string; rating: number; department?: string; reply?: string; status: 'OPEN' | 'ASSIGNED' | 'RESOLVED' }
 export interface Entry { id: string; at: string; by: string; ref: string; data: Record<string, string> }
 export interface Sms { id: string; at: string; to: string; phone: string; channel: 'SMS' | 'WhatsApp'; text: string }
-export interface Db {
+export interface Db extends HospitalData {
   sms: Sms[]
   trips: Record<string, string>; clearances: Record<string, string>; gateOut: Record<string, string>
   fuel: Entry[]; parking: Entry[]; rounds: Entry[]; fluids: Entry[]; transfers: Entry[]; returns: Entry[]; matches: Entry[]

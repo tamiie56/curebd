@@ -1,3 +1,4 @@
+import { AdminExtras } from '../features'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Activity, Ambulance, ArrowLeftRight, Award, Banknote, BedDouble, Building2, Calculator, CalendarDays, ChartColumn, Circle, CircleCheck, ClipboardList, Clock, Droplet, FileText, FlaskConical, IdCard, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare, Package, PiggyBank, ReceiptText, Scissors, Search, Settings, Shirt, ShoppingBag, ShoppingCart, Siren, Smartphone, Trash2, Truck, Undo2, UserPlus, UserRound, Users, Utensils, Wallet, Wrench } from 'lucide-react'
@@ -52,5 +53,5 @@ export default function DashboardLayout({ role }: { role: Role }) {
           <button onClick={() => { logout(); go('/auth') }} className="side-link"><LogOut size={16} />Sign out</button></div>
       </aside>
       <main className="min-w-0 flex-1 p-4 pb-24 md:p-6">
-      {pathname === `${home[role]}/duty` ? <MyDuty /> : extraPages[pathname] ?? <>{<Outlet />}{pathname === '/patient' && <FeedbackBox />}</>}</main></div></div>
+      {pathname === `${home[role]}/duty` ? <MyDuty /> : extraPages[pathname] ?? <>{<Outlet />}{pathname === '/patient' && <FeedbackBox />}</>}<AdminExtras path={pathname} /></main></div></div>
 }

@@ -9,6 +9,8 @@ import HelpWidget from '../components/HelpWidget'
 const links = [['Home', '/'], ['Doctors', '/doctors'], ['Departments', '/departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/about']]
 export default function PublicLayout() {
   const { user, logout } = useCure()
+  const { db } = useCure()
+  const [closed, setClosed] = useState('')
   const [strip, setStrip] = useState(() => { try { return !sessionStorage.getItem('curebd-strip-closed') } catch { return true } })
   const closeStrip = () => { setStrip(false); try { sessionStorage.setItem('curebd-strip-closed', '1') } catch { /* storage blocked */ } }
   const { pathname, hash, key } = useLocation()
@@ -18,7 +20,7 @@ export default function PublicLayout() {
     setOpen(false)
     if (hash) document.querySelector(hash)?.scrollIntoView(); else window.scrollTo(0, 0)
   }, [pathname, hash, key])
-  return <div className="site">{strip && <div className="top-strip relative print:hidden"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-1.5 text-sm"><span>National emergency: <b>999</b></span><span>Dhanmondi, Dhaka</span></div><button onClick={closeStrip} aria-label="Close this bar" className="absolute right-3 top-1/2 -translate-y-1/2 px-2 text-xl leading-none">×</button></div>}<header className="print:hidden sticky top-0 z-40 border-b border-slate-200 bg-white">
+  return <div className="site">{strip && <div className="top-strip relative print:hidden"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-1.5 text-sm"><span>National emergency: <b>999</b></span><span>Dhanmondi, Dhaka</span></div><button onClick={closeStrip} aria-label="Close this bar" className="absolute right-3 top-1/2 -translate-y-1/2 px-2 text-xl leading-none">×</button></div>}{db.noticeBanner.enabled && db.noticeBanner.text && closed !== db.noticeBanner.text && <div role="status" className={`flex justify-center gap-4 px-4 py-2 text-white print:hidden ${{ info: 'bg-ink', warning: 'bg-amber-800', promo: 'bg-green-800' }[db.noticeBanner.type]}`}><span>{db.noticeBanner.text}</span><button aria-label="Dismiss notice" onClick={() => setClosed(db.noticeBanner.text)}>×</button></div>}<header className="print:hidden sticky top-0 z-40 border-b border-slate-200 bg-white">
     <nav className="bg-white mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"><Logo />
       <div className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:bg-transparent lg:p-0`}>
         {links.map(([n, to]) => <Link key={n} to={to} className={(to.includes('#') ? pathname + hash === to : pathname === to && !hash) ? 'font-bold text-primary' : 'hover:text-primary'}>{t(n)}</Link>)}</div>

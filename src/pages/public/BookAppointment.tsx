@@ -1,3 +1,4 @@
+import { branchIdsFor } from '../../data/hospital'
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCure } from '../../context/CureContext'
@@ -9,6 +10,8 @@ export default function BookAppointment() {
   const pre = db.doctors.find(d => d.id === useSearchParams()[0].get('doctor'))
   const me = user?.role === 'PATIENT' ? user : null
   const [dep, setDep] = useState(pre?.specialty ?? '')
+  const [br, setBr] = useState('')
+  const [nm, setNm] = useState('')
   const [docId, setDoc] = useState(pre?.id ?? '')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
@@ -37,8 +40,10 @@ export default function BookAppointment() {
       {video && !me && <p className="text-sm text-slate-500">Sign in as a patient first so you can join the call.</p>}
       <select required aria-label="Department" className="field" value={dep} onChange={e => { setDep(e.target.value); setDoc(''); setTime('') }}>
         <option value="">Select department</option>{[...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s}>{s}</option>)}</select>
+      <select aria-label="Branch" className="field" value={br} onChange={e => { setBr(e.target.value); setDoc(''); setTime('') }}><option value="">All branches</option>{db.branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+      <input aria-label="Doctor name" placeholder="Search doctor name" className="field" value={nm} onChange={e => { setNm(e.target.value); setDoc(''); setTime('') }} />
       <select required aria-label="Doctor" className="field" value={docId} onChange={e => { setDoc(e.target.value); setTime('') }}>
-        <option value="">Select doctor</option>{db.doctors.filter(d => d.specialty === dep).map(d => <option key={d.id} value={d.id}>{d.name} ({tk(d.fee)})</option>)}</select>
+        <option value="">Select doctor</option>{db.doctors.filter((d, i) => d.specialty === dep && (!br || branchIdsFor(d, i).includes(br)) && d.name.toLowerCase().includes(nm.trim().toLowerCase())).map(d => <option key={d.id} value={d.id}>{d.name} ({tk(d.fee)})</option>)}</select>
       {doc && <p className="text-sm text-slate-500">{doc.chamber}</p>}
       <input required aria-label="Date" type="date" min={today()} className="field" value={date} onChange={e => { setDate(e.target.value); setTime('') }} />
       {doc && date && (free.length ? <div className="flex flex-wrap gap-2">{free.map(t => <button type="button" key={t} aria-pressed={t === time} onClick={() => { setTime(t); setError('') }}

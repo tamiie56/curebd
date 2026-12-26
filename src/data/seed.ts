@@ -1,3 +1,4 @@
+import { hospital } from './hospital'
 import type { Bed, BloodBatch, BloodGroup, Db, Role, Medicine } from '../types'
 import { addDays, today, SHELF_DAYS } from '../utils'
 const user = (id: string, name: string, role: Role) => ({ id, name, role, email: `${role.toLowerCase()}@curebd.com`, password: 'demo123' })
@@ -9,6 +10,7 @@ const batch = (id: string, group: BloodGroup, units: number, age: number): Blood
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString()
 
 export const seed: Db = {
+  ...hospital,
   users: [user('dv1', 'Kamal Hossain', 'DRIVER'), user('sg1', 'Abdur Rahim', 'SECURITY'), user('lt1', 'Rumana Haque', 'LAB_TECH'), user('rd1', 'Dr. Imran Kabir', 'RADIOLOGY'), user('dr1', 'Sohel Rana', 'DELIVERY'), user('dt1', 'Mitu Das', 'DIETARY'), user('u1', 'Tanvir Ahmed', 'ADMIN'), user('d1', 'Dr. Farhana Rahman', 'DOCTOR'), user('u3', 'Shirin Akter', 'NURSE'),
     user('u4', 'Mahmud Hasan', 'PHARMACIST'), user('u5', 'Rakib Islam', 'STAFF'), user('p1', 'Nusrat Jahan', 'PATIENT'),
     user('u6', 'Sadia Afrin', 'RECEPTIONIST'), user('u7', 'Kamal Uddin', 'ACCOUNTANT'), user('u8', 'Rokeya Begum', 'HOUSEKEEPING')],

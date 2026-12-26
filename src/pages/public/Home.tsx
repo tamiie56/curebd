@@ -1,3 +1,4 @@
+import { branchIdsFor } from '../../data/hospital'
 import { useLang } from '../../lang'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -20,6 +21,8 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
   const go = useNavigate()
   const [spec, setSpec] = useState(useSearchParams()[0].get('dept') ?? 'All')
   const [q, setQ] = useState('')
+  const [br, setBr] = useState('')
+  const [nm, setNm] = useState('')
   const [sos, setSos] = useState(false)
   const [asked, setAsked] = useState('')
   const has = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase())
@@ -42,8 +45,10 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
     doctors: (
     <section id="doctors" className="bg-white py-20"><div className={`${wrap} reveal`}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 className={h2}>{t('Featured doctors')}</h2>
-        <label className="text-sm font-semibold">Specialty<select className="field min-w-[15rem]" value={spec} onChange={e => setSpec(e.target.value)}>{['All', ...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s}>{s}</option>)}</select></label></div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{db.doctors.filter(d => spec === 'All' || d.specialty === spec).map(d => <article key={d.id} className="panel lift flex flex-col !p-0">
+        <label className="text-sm font-semibold">Branch<select className="field min-w-[12rem]" value={br} onChange={e => setBr(e.target.value)}><option value="">All branches</option>{db.branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label className="text-sm font-semibold">Doctor name<input className="field" value={nm} onChange={e => setNm(e.target.value)} /></label>
+        <label className="text-sm font-semibold">Department<select className="field min-w-[15rem]" value={spec} onChange={e => setSpec(e.target.value)}>{['All', ...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s}>{s}</option>)}</select></label></div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{db.doctors.filter((d, i) => (spec === 'All' || d.specialty === spec) && (!br || branchIdsFor(d, i).includes(br)) && d.name.toLowerCase().includes(nm.trim().toLowerCase())).map(d => <article key={d.id} className="panel lift flex flex-col !p-0">
         {d.photo && <img src={d.photo} alt={d.name} className="h-52 w-full object-cover object-top" />}
         <div className="flex flex-1 flex-col p-5"><h3 className="text-lg font-bold">{d.name}</h3><p className="font-semibold text-primary">{d.specialty}</p><p className="text-sm text-slate-600">{d.degree}</p>
           <p className="mt-3 text-sm text-slate-600">{d.chamber}<br />{d.days.map(x => week[x]).join(', ')}</p><p className="mt-2 text-sm">Next: <b>{nextSlot(d, db.appointments)}</b></p>

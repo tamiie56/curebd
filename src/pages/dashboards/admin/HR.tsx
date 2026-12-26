@@ -1,3 +1,4 @@
+import { CareersAdmin } from '../../../features'
 import { useState } from 'react'
 import { useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
@@ -15,9 +16,10 @@ export default function HR() {
   // approved leave is paid; three late days cost one day's pay
   const pay = team.map(e => { const absent = count(e.id, 'Absent'), late = count(e.id, 'Late'), cut = Math.round(e.salary / 30 * (absent + Math.floor(late / 3))); return { ...e, absent, late, cut, net: Math.max(0, e.salary - cut) } })
   return <div className="space-y-4"><h1 className="text-2xl font-extrabold">HR and payroll</h1>
-    <div className="flex flex-wrap gap-2">{['Attendance', 'Roster', 'Leave', 'Payroll'].map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)} className={`rounded-full px-4 py-1.5 text-sm ${t === tab ? 'bg-ink text-white' : 'bg-white'}`}>{t}</button>)}
+    <div className="flex flex-wrap gap-2">{['Attendance', 'Roster', 'Leave', 'Payroll', 'Careers'].map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)} className={`rounded-full px-4 py-1.5 text-sm ${t === tab ? 'bg-ink text-white' : 'bg-white'}`}>{t}</button>)}
       {(tab === 'Attendance' || tab === 'Roster') && <input type="date" aria-label="Date" className="field !w-44" value={date} onChange={e => e.target.value && setDate(e.target.value)} />}
       {tab === 'Payroll' && <input type="month" aria-label="Month" className="field !w-44" value={month} onChange={e => e.target.value && setMonth(e.target.value)} />}</div>
+    {tab === 'Careers' && <CareersAdmin />}
     {tab === 'Attendance' && <ul className="panel divide-y">{team.map(e => { const k = `${date}|${e.id}`
       return <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span><b>{e.name}</b>, {e.role.toLowerCase()}</span>
         <select aria-label={`Attendance of ${e.name}`} className="field !w-36" value={db.attendance[k] ?? (onLeave(db, e.id, date) ? 'On Leave' : '')} onChange={ev => update(d => ({ attendance: { ...d.attendance, [k]: ev.target.value } }), `Attendance: ${e.name}`)}>
