@@ -31,8 +31,8 @@ const cols = [
 export default function Footer() {
   return (
     <footer className="print:hidden bg-ink pb-24 pt-12 min-[1500px]:pb-6 text-sm text-slate-300">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-5">
-        <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-8 px-4 md:grid-cols-5 md:gap-8">
+        <div className="col-span-2 md:col-span-1">
           <p className="text-xl font-extrabold text-white">CureBD</p>
           <p className="mt-2">Healthcare for every family in Bangladesh.</p>
         </div>

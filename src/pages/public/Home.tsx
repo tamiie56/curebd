@@ -77,12 +77,19 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
     ['Lab tests', 'Request tests and health packages', '/lab-tests'],
     ['Pharmacy', 'Order medicine to your door', '/pharmacy']
   ] as const
+  const fiveOnPhone = page ? '' : 'max-sm:[&>*:nth-child(n+6)]:hidden'
+  const seeAll = (to: string, label: string) =>
+    !page && (
+      <Link to={to} className="btn mt-5 block text-center sm:hidden">
+        {label}
+      </Link>
+    )
   const sections = {
     departments: (
       <section id="departments" className="py-20">
         <div className={`${wrap} reveal`}>
           <h2 className={`${h2} mb-8`}>{t('Departments and services')}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-4 ${fiveOnPhone}`}>
             {departments.map(([n, , text], i) => (
               <button
                 key={n}
@@ -102,6 +109,7 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
               </button>
             ))}
           </div>
+          {seeAll('/departments', 'See all departments')}
         </div>
       </section>
     ),
@@ -163,7 +171,7 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
             }{' '}
             doctors found
           </p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${fiveOnPhone}`}>
             {db.doctors
               .filter(
                 (d, i) =>
@@ -198,6 +206,7 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
                 </article>
               ))}
           </div>
+          {seeAll('/doctors', 'See all doctors')}
         </div>
       </section>
     ),
