@@ -67,8 +67,8 @@ export default function Pharmacy() {
         Use code CURE10 for 10% off your cart.
       </p>
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-6 px-4 py-6 md:grid-cols-[14rem_1fr]">
-        <aside className="panel !p-0">
-          <div className="grid grid-cols-2 border-b border-slate-200">
+        <aside className="panel !p-0 max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none">
+          <div className="grid grid-cols-2 border-b border-slate-200 max-md:gap-1 max-md:rounded-xl max-md:border max-md:p-1">
             {['Medicines', 'Optical'].map((label, i) => (
               <button
                 key={label}
@@ -77,19 +77,19 @@ export default function Pharmacy() {
                   setOptical(!!i)
                   setCat('All')
                 }}
-                className={`py-2.5 text-sm font-bold ${optical === !!i ? 'bg-green-800 text-white' : ''}`}
+                className={`py-2.5 text-sm font-bold max-md:!rounded-lg ${optical === !!i ? 'bg-green-800 text-white' : ''}`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <div className="flex overflow-x-auto md:flex-col">
+          <div className="flex flex-wrap gap-2 pt-3 md:flex-col md:flex-nowrap md:gap-0 md:pt-0">
             {catList.map(c => (
               <button
                 key={c}
                 onClick={() => setCat(c)}
                 aria-pressed={cat === c}
-                className={`whitespace-nowrap border-slate-200 px-4 py-2.5 text-left md:border-b ${cat === c ? 'bg-ink font-bold text-white' : ''}`}
+                className={`whitespace-nowrap border-slate-200 px-4 py-2.5 text-left max-md:!rounded-full max-md:border max-md:py-1.5 max-md:text-sm md:border-b ${cat === c ? 'bg-ink font-bold text-white' : ''}`}
               >
                 {c}
               </button>
