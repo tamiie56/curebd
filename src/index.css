@@ -630,3 +630,27 @@ html:not(.dark) .site.plain {
     padding-top: 5.75rem;
   }
 }
+
+/* dashboard header: the sidebar edge runs to the top, no line under the logo */
+@media screen and (min-width: 768px) {
+  .admin .top-bar {
+    border-bottom: 0;
+  }
+  .admin .top-bar::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 15rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin .top-brand {
+    display: flex;
+    align-items: center;
+    width: 15rem;
+    height: 100%;
+    margin-left: -0.75rem;
+    padding-left: 0.875rem;
+    border-right: 1px solid var(--line);
+  }
+}

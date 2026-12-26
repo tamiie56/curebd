@@ -102,7 +102,7 @@ export default function Turnover() {
                   ))}
                 </select>
               </>,
-              'border-red-300 bg-red-50'
+              'border-slate-200 bg-white'
             )
           )
         )}
@@ -122,7 +122,7 @@ export default function Turnover() {
                   Mark clean and ready
                 </button>
               </>,
-              'border-amber-300 bg-amber-50'
+              'border-slate-200 bg-white'
             )
           )
         )}
@@ -134,7 +134,7 @@ export default function Turnover() {
             card(
               b,
               <p>Ready since {timeOf(b.readyAt!)}. Front desk notified.</p>,
-              'border-green-300 bg-green-50'
+              'border-slate-200 bg-white'
             )
           )
         )}

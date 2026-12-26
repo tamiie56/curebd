@@ -2,18 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useCure } from '../../../context/CureContext'
 import type { ErCase, Triage } from '../../../types'
 
-const levels: Record<Triage, { label: string; band: string; soft: string; on: string }> = {
-  RED: { label: 'Critical', band: 'border-l-red-600', soft: 'bg-red-50', on: 'peer-checked:bg-red-600' },
+const levels: Record<Triage, { label: string; on: string }> = {
+  RED: { label: 'Critical', on: 'peer-checked:bg-red-600' },
   YELLOW: {
     label: 'Urgent',
-    band: 'border-l-amber-400',
-    soft: 'bg-amber-50',
     on: 'peer-checked:bg-amber-500'
   },
   GREEN: {
     label: 'Standard',
-    band: 'border-l-green-600',
-    soft: 'bg-green-50',
     on: 'peer-checked:bg-green-700'
   }
 }
@@ -24,7 +20,6 @@ function CaseCard({ c }: { c: ErCase }) {
   const [bed, setBed] = useState('')
   const [unit, setUnit] = useState('')
   const p = db.patients.find(x => x.id === c.patientId)
-  const level = levels[c.priority]
   const erBeds = db.beds.filter(b => b.type === 'Emergency' && b.status === 'Available')
   const inpatient = db.beds
     .filter(b => b.type !== 'Emergency' && b.status === 'Available')
@@ -32,7 +27,7 @@ function CaseCard({ c }: { c: ErCase }) {
   const admitted = db.admissions.find(a => a.patientId === c.patientId && !a.discharged)
   const mins = Math.max(0, Math.floor((Date.now() - Date.parse(c.arrived)) / 60000))
   return (
-    <li className={`rounded-xl border border-l-8 border-slate-200 p-4 text-sm ${level.band} ${level.soft}`}>
+    <li className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-base">
           <b>{p?.name ?? 'Unknown'}</b>
@@ -184,7 +179,7 @@ export default function Emergency() {
             <label key={t} className="cursor-pointer">
               <input required type="radio" name="priority" value={t} className="peer sr-only" />
               <span
-                className={`block rounded-xl border-2 border-l-8 bg-white py-3 text-center font-bold peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-primary/40 ${levels[t].band} ${levels[t].on}`}
+                className={`block rounded-xl border-2 bg-white py-3 text-center font-bold peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-primary/40 ${levels[t].on}`}
               >
                 {levels[t].label}
               </span>
