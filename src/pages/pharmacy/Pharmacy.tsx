@@ -34,7 +34,7 @@ export default function Pharmacy() {
   const catList = optical ? ['All', 'Frames', 'Glasses', 'Lenses'] : cats
   return (
     <main className="pb-24">
-      <div className="bg-green-800 text-white print:hidden">
+      <div className="pharmacy-top bg-green-800 text-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-5">
           <h1 className="mr-4 text-2xl font-bold">{t('Medicine at your door')}</h1>
           <div className="relative min-w-[14rem] flex-1 text-ink">

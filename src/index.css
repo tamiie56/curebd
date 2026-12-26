@@ -624,3 +624,13 @@ label > .field {
 html:not(.dark) .site.plain {
   background: #fff;
 }
+
+/* pharmacy: the green band runs behind the floating navbar */
+@media screen {
+  .site header:has(~ main .pharmacy-top) {
+    margin-bottom: -5.75rem;
+  }
+  .site .pharmacy-top {
+    padding-top: 5.75rem;
+  }
+}
