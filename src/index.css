@@ -179,3 +179,10 @@ label > .field { margin-top: .375rem; }
 /* hero fills exactly one screen on every device */
 .site .hero { min-height: 100vh; min-height: 100svh; }
 .site .top-strip ~ header ~ main .hero { min-height: calc(100vh - 2.125rem); min-height: calc(100svh - 2.125rem); }
+
+/* navbar spacing, and a bridge so the hover menu does not close on the way down */
+@media screen and (min-width: 1024px) {
+  .site header nav > :first-child { margin-right: 2rem; }
+  .site header nav > div.lg\:static { column-gap: clamp(.75rem, 1.3vw, 1.75rem); }
+  .more-menu::before { content: ''; position: absolute; inset: -.75rem 0 auto; height: .75rem; }
+}
