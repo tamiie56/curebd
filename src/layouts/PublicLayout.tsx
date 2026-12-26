@@ -1,3 +1,4 @@
+import Footer from '../components/Footer'
 import { Suspense } from 'react'
 import { useAvatar } from '../components/Avatar'
 import { useEffect, useState } from 'react'
@@ -188,6 +189,7 @@ export default function PublicLayout() {
       >
         <Outlet />
       </Suspense>
+      <Footer />
       {(pathname === '/' || pathname === '/pharmacy') && <HelpWidget />}
     </div>
   )

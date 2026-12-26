@@ -1,5 +1,4 @@
 import { useLocation } from 'react-router-dom'
-import Footer from '../../components/Footer'
 
 const pages: Record<string, { title: string; sections: [string, string][] }> = {
   '/privacy-policy': {
@@ -40,7 +39,6 @@ export default function Legal() {
           </section>
         ))}
       </main>
-      <Footer />
     </>
   )
 }

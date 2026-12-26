@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCure } from '../../context/CureContext'
 import { tk } from '../../components/ui'
-import Footer from '../../components/Footer'
 
 const HOME_FEE = 300
 // name, price, details, can be collected at home
@@ -161,7 +160,6 @@ export default function LabTests() {
           </form>
         </div>
       </main>
-      <Footer />
     </>
   )
 }

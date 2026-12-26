@@ -1,3 +1,4 @@
+import HeroPanel from '../../components/HeroPanel'
 import HeroText from '../../components/HeroText'
 import { branchIdsFor } from '../../data/hospital'
 import { useLang } from '../../lang'
@@ -9,7 +10,6 @@ import { nextSlot } from '../../utils'
 import { tk } from '../../components/ui'
 import AmbulanceModal from '../../components/AmbulanceModal'
 import FeedbackBox from '../../components/FeedbackBox'
-import Footer from '../../components/Footer'
 
 const departments = [
   ['Cardiology', HeartPulse, 'Heart and blood pressure'],
@@ -230,7 +230,6 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
     return (
       <>
         <main className="min-h-[60vh] [&>section]:pt-6">{sections[page]}</main>
-        <Footer />
         {sos && <AmbulanceModal onClose={() => setSos(false)} />}
       </>
     )
@@ -249,41 +248,61 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
             src="https://assets.mixkit.co/videos/5630/5630-720.mp4"
           />
           <div className="absolute inset-0 bg-[#0a2540]/75" />
-          <div className={`${wrap} rise relative z-10 pb-16 pt-28`}>
-            <HeroText />
-            <div className="relative mt-8 max-w-2xl text-ink">
-              {' '}
-              <input
-                className="field !py-4 !pl-5 shadow-xl"
-                aria-label="Search"
-                placeholder={t('Search doctor, specialty or medicine')}
-                value={q}
-                onChange={e => setQ(e.target.value)}
-              />
-              {q.trim() && (
-                <ul className="panel absolute inset-x-0 z-30 mt-2 !p-2 shadow-xl">
-                  {results.map(([n, s, to]) => (
-                    <li key={to}>
-                      <Link to={to} className="flex justify-between p-2 hover:bg-ice">
-                        <b>{n}</b>
-                        <span className="text-slate-500">{s}</span>
-                      </Link>
-                    </li>
-                  ))}
-                  {!results.length && (
-                    <li className="p-2">Nothing matched. Try a specialty or generic name.</li>
-                  )}
-                </ul>
-              )}
+          <div
+            className={`${wrap} rise relative z-10 grid items-center gap-10 pb-16 pt-28 xl:grid-cols-[1fr_25rem]`}
+          >
+            <div>
+              <HeroText />
+              <div className="relative mt-8 max-w-2xl text-ink">
+                {' '}
+                <input
+                  className="field !py-4 !pl-5 shadow-xl"
+                  aria-label="Search"
+                  placeholder={t('Search doctor, specialty or medicine')}
+                  value={q}
+                  onChange={e => setQ(e.target.value)}
+                />
+                {q.trim() && (
+                  <ul className="panel absolute inset-x-0 z-30 mt-2 !p-2 shadow-xl">
+                    {results.map(([n, s, to]) => (
+                      <li key={to}>
+                        <Link to={to} className="flex justify-between p-2 hover:bg-ice">
+                          <b>{n}</b>
+                          <span className="text-slate-500">{s}</span>
+                        </Link>
+                      </li>
+                    ))}
+                    {!results.length && (
+                      <li className="p-2">Nothing matched. Try a specialty or generic name.</li>
+                    )}
+                  </ul>
+                )}
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/book-appointment" className="btn !px-6 !py-3">
+                  {t('Book a Doctor')}
+                </Link>
+                <button onClick={() => setSos(true)} className="btn !bg-red-700 !px-6 !py-3">
+                  Emergency Ambulance
+                </button>
+              </div>
+              <dl className="mt-10 flex max-w-2xl flex-wrap gap-x-10 gap-y-4 border-t border-white/20 pt-6">
+                {(
+                  [
+                    [db.doctors.length, 'Doctors'],
+                    [new Set(db.doctors.map(d => d.specialty)).size, 'Specialties'],
+                    [db.branches.length, 'Branches'],
+                    ['24/7', 'Emergency']
+                  ] as const
+                ).map(([value, label]) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-sm text-white/75">{label}</dt>
+                    <dd className="text-3xl font-bold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/book-appointment" className="btn !px-6 !py-3">
-                {t('Book a Doctor')}
-              </Link>
-              <button onClick={() => setSos(true)} className="btn !bg-red-700 !px-6 !py-3">
-                Emergency Ambulance
-              </button>
-            </div>
+            <HeroPanel />
           </div>
         </section>
 
@@ -369,7 +388,6 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
         </section>
       </main>
       <FeedbackBox />
-      <Footer />
       {sos && <AmbulanceModal onClose={() => setSos(false)} />}
     </>
   )

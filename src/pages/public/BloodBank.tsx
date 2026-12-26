@@ -1,7 +1,6 @@
 import BloodGrid from '../../components/BloodGrid'
 import BloodRequestForm from '../../components/BloodRequestForm'
 import DonorForm from '../../components/DonorForm'
-import Footer from '../../components/Footer'
 
 export default function BloodBank() {
   return (
@@ -20,7 +19,6 @@ export default function BloodBank() {
           <DonorForm />
         </div>
       </main>
-      <Footer />
     </>
   )
 }
