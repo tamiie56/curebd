@@ -57,11 +57,11 @@ export default function HeroText() {
           className={`col-start-1 row-start-1 transition duration-700 ${n === i ? '' : 'invisible translate-y-3 opacity-0'}`}
         >
           {n === i ? (
-            <h1 className="text-4xl font-semibold leading-tight md:text-6xl">{title}</h1>
+            <h1 className="text-5xl font-semibold leading-tight md:text-[4.25rem]">{title}</h1>
           ) : (
-            <p className="text-4xl font-semibold leading-tight md:text-6xl">{title}</p>
+            <p className="text-5xl font-semibold leading-tight md:text-[4.25rem]">{title}</p>
           )}
-          <p className="mt-4 max-w-2xl text-lg text-white/85 md:text-xl">{text}</p>
+          <p className="mt-4 max-w-3xl text-xl text-white/85 md:text-2xl">{text}</p>
         </div>
       ))}
     </div>

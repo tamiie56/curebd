@@ -286,21 +286,6 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
                   Emergency Ambulance
                 </button>
               </div>
-              <dl className="mt-10 flex max-w-2xl flex-wrap gap-x-10 gap-y-4 border-t border-white/20 pt-6">
-                {(
-                  [
-                    [db.doctors.length, 'Doctors'],
-                    [new Set(db.doctors.map(d => d.specialty)).size, 'Specialties'],
-                    [db.branches.length, 'Branches'],
-                    ['24/7', 'Emergency']
-                  ] as const
-                ).map(([value, label]) => (
-                  <div key={label} className="flex flex-col-reverse">
-                    <dt className="text-sm text-white/75">{label}</dt>
-                    <dd className="text-3xl font-bold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
             </div>
             <HeroPanel />
           </div>
