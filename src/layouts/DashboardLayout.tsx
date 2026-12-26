@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Suspense, useEffect, useState } from 'react'
 import {
   Activity,
@@ -224,6 +224,7 @@ export default function DashboardLayout({ role }: { role: Role }) {
     )
   }
   const items = menus[role] ?? []
+  const page = items.find(i => i[1] === pathname)?.[0] ?? items[0]?.[0] ?? 'Dashboard'
   return (
     <div className="admin min-h-screen">
       <header className="top-bar sticky top-0 z-30 flex h-14 items-center gap-2 px-3 print:hidden">
@@ -238,6 +239,15 @@ export default function DashboardLayout({ role }: { role: Role }) {
         <div className="top-brand hidden shrink-0 sm:block md:w-56">
           <Logo />
         </div>
+        <nav aria-label="Breadcrumb" className="hidden shrink-0 items-center gap-2 pl-2 text-sm lg:flex">
+          <Link to={home[role]} className="text-slate-500">
+            Main Menu
+          </Link>
+          <span aria-hidden className="text-slate-500">
+            &gt;
+          </span>
+          <b aria-current="page">{role === 'PATIENT' ? t(page) : page}</b>
+        </nav>
         <div className="top-search flex min-w-0 flex-1 justify-center">
           <CommandPalette key={user.id} pages={items} />
         </div>
@@ -261,8 +271,8 @@ export default function DashboardLayout({ role }: { role: Role }) {
         <aside
           className={`side-bar fixed bottom-0 left-0 top-14 z-20 flex w-60 shrink-0 flex-col overflow-y-auto p-3 transition-all md:visible md:sticky md:h-[calc(100vh-3.5rem)] md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}
         >
-          <nav className="flex flex-col gap-0.5">{items.filter(i => i[0] !== 'Settings').map(link)}</nav>
-          <div className="mt-auto flex flex-col gap-0.5 pt-6">
+          <nav className="flex flex-col gap-1.5">{items.filter(i => i[0] !== 'Settings').map(link)}</nav>
+          <div className="mt-auto flex flex-col gap-1.5 pt-6">
             {items.filter(i => i[0] === 'Settings').map(link)}
             <button
               onClick={() => {
