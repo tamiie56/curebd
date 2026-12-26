@@ -16,7 +16,7 @@ export default function PublicLayout() {
     setOpen(false)
     if (hash) document.querySelector(hash)?.scrollIntoView(); else window.scrollTo(0, 0)
   }, [pathname, hash, key])
-  return <div className="site"><header className="print:hidden sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur-lg">
+  return <div className="site"><div className="top-strip print:hidden"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-1.5 text-sm"><span>National emergency: <b>999</b></span><span>Dhanmondi, Dhaka</span></div></div><header className="print:hidden sticky top-0 z-40 border-b border-slate-200 bg-white">
     <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"><Logo />
       <div className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:bg-transparent lg:p-0`}>
         {links.map(([n, to]) => <Link key={n} to={to} className={(to.includes('#') ? pathname + hash === to : pathname === to && !hash) ? 'font-bold text-primary' : 'hover:text-primary'}>{t(n)}</Link>)}</div>
@@ -26,5 +26,5 @@ export default function PublicLayout() {
           : <Link to="/auth">{t('Sign In')}</Link>}
         <Link to="/book-appointment" className="btn !px-4">{t('Book')}<span className="hidden sm:inline">&nbsp;{t('Appointment')}</span></Link>
         <button className="lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
-      </div></nav></header><Outlet />{(pathname === '/' || pathname === '/pharmacy') && <HelpWidget />}</div>
+      </div></nav></header>{pathname !== '/' && <p className="crumb mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-500 print:hidden"><Link to="/">Home</Link> / {links.find(l => pathname.startsWith(l[1]) && l[1] !== '/')?.[0] ?? 'Appointment'}</p>}<Outlet />{(pathname === '/' || pathname === '/pharmacy') && <HelpWidget />}</div>
 }

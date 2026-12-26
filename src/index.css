@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap');
 @tailwind base; @tailwind components; @tailwind utilities;
 body { @apply bg-ice text-ink font-sans antialiased; }
 @layer components {
@@ -99,28 +99,33 @@ select:not([multiple]):not([size]) {
 /* space between a form label and its box */
 label > .field { margin-top: .375rem; }
 
-/* Public website: use the width of the screen, and a full-screen hero */
+/* Public website: an institutional hospital look */
+.site { font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 1.0625rem; }
+.site h1, .site h2 { font-family: 'Source Serif 4', Georgia, serif; }
+.hero { min-height: calc(100vh - 6.5rem); min-height: calc(100svh - 6.5rem);
+  background: #062644; }
+.photo-about { aspect-ratio: 16 / 10; background: url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80') center / cover, #dbe7ef; }
+.top-strip { background: #062644; color: #fff; }
 @media screen {
-  .site .max-w-6xl { max-width: 120rem; padding-inline: clamp(1rem, 4vw, 4.5rem); }
-  .site .panel { border-radius: 1.5rem; transition: box-shadow .25s, border-color .25s; }
-}
-/* Photos: replace these two links with your own hospital's pictures, e.g. url('/hero.jpg') in the public folder */
-.hero { min-height: calc(100vh - 4.25rem); min-height: calc(100svh - 4.25rem);
-  background: linear-gradient(90deg, rgba(8,20,40,.9) 0%, rgba(8,20,40,.72) 50%, rgba(8,20,40,.35) 100%), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=2000&q=80') center / cover, #0f2440; }
-.photo-about { aspect-ratio: 16 / 9; border-radius: .75rem; background: url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80') center / cover, #dbe7ef; }
-@media screen {
-  .site .panel { border-radius: .75rem; box-shadow: none; }
-  .site .btn, .site .field, .site .hero .field { border-radius: .5rem !important; }
-  .site .rounded-2xl { border-radius: .625rem; }
+  .site .max-w-6xl { max-width: 90rem; padding-inline: clamp(1rem, 4vw, 3rem); }
+  .site .panel, .site .field, .site .btn, .site button, .site .rounded-full, .site .rounded-2xl, .site .rounded-xl { border-radius: 4px !important; }
+  .site .panel { box-shadow: none; border-color: #d5dde5; }
+  .site .btn { background-color: #0b4f8a; font-weight: 600; }
+  .site .btn[class*="!bg-red"] { background-color: #b91c1c; }
+  .site .text-primary { color: #0b4f8a; }
+  .site :is(.bg-primary\/10, .bg-primary\/15) { background-color: #0b4f8a !important; color: #fff !important; }
+  .dark .site .text-primary { color: #7dd3fc; }
+  .dark .site .top-strip { background: #030f1f; }
 }
 
 /* Light tinted boxes become solid colour with white text, in both themes */
 @media screen {
-  :is(.bg-primary\/10, .bg-primary\/15, .bg-sky-50, .bg-sky-100) { background-color: #0369a1 !important; }
-  :is(.bg-accent\/15, .bg-accent\/20, .bg-green-50, .bg-green-100) { background-color: #3f6212 !important; }
-  :is(.bg-amber-50, .bg-amber-100) { background-color: #92400e !important; }
-  :is(.bg-red-50, .bg-red-100) { background-color: #991b1b !important; }
-  :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100),
-  :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100) :not(.field, .field *, .btn, .btn *, .bg-white, .bg-white *) { color: #fff !important; }
+  .admin :is(.bg-primary\/10, .bg-primary\/15, .bg-sky-50, .bg-sky-100) { background-color: #0369a1 !important; }
+  .admin :is(.bg-accent\/15, .bg-accent\/20, .bg-green-50, .bg-green-100) { background-color: #3f6212 !important; }
+  .admin :is(.bg-amber-50, .bg-amber-100) { background-color: #92400e !important; }
+  .admin :is(.bg-red-50, .bg-red-100) { background-color: #991b1b !important; }
+  .admin :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100),
+  .admin :is(.bg-primary\/10, .bg-primary\/15, .bg-accent\/15, .bg-accent\/20, .bg-sky-50, .bg-sky-100, .bg-green-50, .bg-green-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100) :not(.field, .field *, .btn, .btn *, .bg-white, .bg-white *) { color: #fff !important; }
+  .site .btn[class*="!bg-green"] { background-color: #166534; }
   .admin .side-link.active { background: #0369a1; color: #fff; }
 }

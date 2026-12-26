@@ -18,7 +18,7 @@ export default function Auth() {
   }
   const input = (k: keyof typeof f, label: string, type = 'text') => <label className="block text-sm font-medium">{label}
     <input className="field mt-1" required type={type} minLength={k === 'password' ? 6 : undefined} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></label>
-  return <main className="grid min-h-screen place-items-center p-4 pb-24">
+  return <main className="site grid min-h-screen place-items-center p-4 pb-24">
     <div className="panel w-full max-w-md !p-8"><Logo />
       <div className="my-6 grid grid-cols-2 rounded-full bg-ice p-1">{(['in', 'up'] as const).map(t =>
         <button key={t} onClick={() => { setTab(t); setError('') }} className="relative py-2 text-sm font-bold">
