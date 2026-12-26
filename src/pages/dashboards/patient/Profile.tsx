@@ -26,8 +26,8 @@ export default function Profile() {
     ['address', 'Delivery address']
   ] as const
   return (
-    <div className="max-w-xl space-y-4">
-      <h1 className="text-2xl font-extrabold">Profile and family</h1>
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <h1 className="text-2xl font-extrabold lg:col-span-2">Profile and family</h1>
       <form
         className="panel space-y-3"
         onSubmit={e => {

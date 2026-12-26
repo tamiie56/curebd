@@ -140,7 +140,7 @@ function useStore() {
   }
   const switchRole = (role: Role) => {
     const demo = seed.users.find(u => u.role === role)!
-    setDb(d => log({ ...d, sessionId: demo.id }, `Demo switch to ${role}`))
+    setDb(d => ({ ...d, sessionId: demo.id }))
   }
   const logout = () => setDb(d => ({ ...d, sessionId: null }))
   const addToCart = (medicineId: string) =>

@@ -261,7 +261,7 @@ export default function Desk() {
             <li key={a.id} className="space-y-2 py-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <b>Token {a.token ?? '-'}</b> {name(a)}, {doc?.name}, {a.time}
+                  <b>{a.token ? `Token ${a.token}` : 'Token pending'}</b> {name(a)}, {doc?.name}, {a.time}
                   {a.source && ` (${a.source})`}
                   <span className="block text-slate-500">
                     {a.status}

@@ -32,7 +32,7 @@ export default function Delivery() {
   ]
   const cash = Object.values(db.deliveries).reduce((s, d) => s + (d.cash ?? 0), 0)
   return (
-    <div className="mx-auto max-w-md space-y-3">
+    <div className="space-y-3">
       <h1 className="text-2xl font-extrabold">My tasks</h1>
       <p className="panel flex justify-between">
         <span>Cash collected</span>

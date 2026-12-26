@@ -27,7 +27,7 @@ export default function Inquiry() {
     )
     if (visit) {
       const doc = db.doctors.find(d => d.id === visit.doctorId)
-      return `Today with ${doc?.name}, ${doc && roomLabel(doc)}, token ${visit.token ?? '-'} (${visit.status})`
+      return `Today with ${doc?.name}, ${doc && roomLabel(doc)}, ${visit.token ? `token ${visit.token}` : 'token pending'} (${visit.status})`
     }
     return 'Not in the hospital today'
   }
@@ -102,6 +102,7 @@ export default function Inquiry() {
                   </span>
                   <span className="flex items-center gap-2">
                     {roomLabel(d)}
+                    <span className="text-slate-500">Room</span>
                     <input
                       aria-label={`Room number of ${d.name}`}
                       key={roomOf(d)}

@@ -28,8 +28,8 @@ export default function MyDuty() {
     e.currentTarget.reset()
   }
   return (
-    <div className="max-w-xl space-y-4">
-      <h1 className="text-2xl font-extrabold">My duty</h1>
+    <div className="grid items-start gap-4 lg:grid-cols-3">
+      <h1 className="text-2xl font-extrabold lg:col-span-3">My duty</h1>
       <section className="panel text-sm">
         <h2 className="font-bold">Next 7 days</h2>
         {Array.from({ length: 7 }, (_, i) => addDays(today(), i)).map(d => (

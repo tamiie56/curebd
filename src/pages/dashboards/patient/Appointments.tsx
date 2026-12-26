@@ -28,7 +28,9 @@ export default function Appointments() {
         const open = a.date >= today() && (a.status === 'Pending' || a.status === 'Confirmed')
         return (
           <article key={a.id} className="panel space-y-1">
-            <p className="text-xl font-extrabold text-primary">Token {a.token ?? '-'}</p>
+            <p className="text-xl font-extrabold text-primary">
+              {a.token ? `Token ${a.token}` : 'Token pending'}
+            </p>
             <p className="font-bold">{doc?.name ?? 'Doctor unavailable'}</p>
             <p className="text-sm">
               {doc?.specialty}, {a.date}, {a.time}

@@ -1,3 +1,4 @@
+import Empty from '../../../components/Empty'
 import { useCure } from '../../../context/CureContext'
 import { otp } from '../ops/shared'
 import { tk } from '../../../components/ui'
@@ -14,7 +15,7 @@ export default function Orders() {
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-extrabold">My medicine orders</h1>
-      {!mine.length && <p className="panel">No orders yet.</p>}
+      {!mine.length && <Empty text="No orders yet." action="Shop medicines" to="/pharmacy" />}
       {mine.map(o => {
         const at = steps.findIndex(s => s[0] === o.status)
         return (

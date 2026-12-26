@@ -60,10 +60,12 @@ export default function ProfitLoss() {
         value={month}
         onChange={e => e.target.value && setMonth(e.target.value)}
       />
-      <div id="slip" className="panel max-w-lg text-sm">
+      <div id="slip" className="panel text-sm">
         <h2 className="text-lg font-extrabold">CureBD, {month}</h2>
-        {block('Income', income)}
-        {block('Expenses, including unpaid bills', spent)}
+        <div className="grid items-start gap-x-10 md:grid-cols-2">
+          {block('Income', income)}
+          {block('Expenses, including unpaid bills', spent)}
+        </div>
         <p
           className={`mt-4 flex justify-between text-xl font-extrabold ${profit < 0 ? 'text-red-600' : 'text-green-800'}`}
         >

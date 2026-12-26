@@ -17,7 +17,7 @@ export default function Doctor() {
     update(d => ({ doctors: d.doctors.map(x => (x.id === user?.id ? { ...x, ...p } : x)) }), msg)
   if (page === 'schedule')
     return me ? (
-      <div className="panel max-w-lg space-y-4">
+      <div className="panel space-y-4">
         <h1 className="text-2xl font-extrabold">Chamber schedule</h1>
         <div className="flex flex-wrap gap-2">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => (

@@ -1,3 +1,4 @@
+import Empty from '../../../components/Empty'
 import { useState } from 'react'
 import { useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
@@ -23,7 +24,7 @@ export default function Orders() {
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-extrabold">Online orders</h1>
-      {!db.orders.length && <p className="panel">No orders yet.</p>}
+      {!db.orders.length && <Empty text="No online orders yet." action="Open POS" to="/pharmacy-admin/pos" />}
       {db.orders.map(o => {
         const next = flow[flow.indexOf(o.status) + 1]
         const open = o.status !== 'DELIVERED' && o.status !== 'CANCELLED'

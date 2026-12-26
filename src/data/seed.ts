@@ -41,6 +41,18 @@ const batch = (id: string, group: BloodGroup, units: number, age: number): Blood
 })
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString()
 
+const paidDate = new Date().toLocaleDateString('en-GB')
+const staffIds = ['dv1', 'sg1', 'lt1', 'rd1', 'dr1', 'dt1', 'u1', 'd1', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8']
+// two weeks of duty, one day off a week
+const roster = Object.fromEntries(
+  staffIds.flatMap((id, n) =>
+    Array.from({ length: 14 }, (_, i) => [
+      `${addDays(today(), i)}|${id}`,
+      (i + n) % 7 === 6 ? 'Off' : ['Morning', 'Evening', 'Night'][n % 3]
+    ])
+  )
+)
+
 export const seed: Db = {
   ...hospital,
   users: [
@@ -271,7 +283,15 @@ export const seed: Db = {
   given: [],
   notes: [],
   alerts: [],
-  sales: [],
+  sales: [
+    {
+      id: 'SL-DEMO1',
+      date: new Date().toISOString(),
+      lines: [{ name: 'BP Monitor', qty: 4, price: 2850 }],
+      total: 11400,
+      received: 11400
+    }
+  ],
   calls: {},
   payments: [
     {
@@ -340,7 +360,7 @@ export const seed: Db = {
   chats: [],
   leaves: [],
   attendance: {},
-  roster: {},
+  roster,
   salaries: {},
   trips: {},
   clearances: {},
@@ -418,7 +438,12 @@ export const seed: Db = {
   meals: {},
   cart: [],
   orders: [],
-  invoices: [{ id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false }],
+  invoices: [
+    { id: 'i1', patientId: 'p1', title: 'Consultation + CBC', amount: 1700, paid: false },
+    { id: 'i2', patientId: 'p3', title: 'Consultation fees', amount: 18500, paid: true, date: paidDate },
+    { id: 'i3', patientId: 'p1', title: 'Lab tests', amount: 9800, paid: true, date: paidDate },
+    { id: 'i4', patientId: 'p2', title: 'Admission charges', amount: 42000, paid: true, date: paidDate }
+  ],
   ambulance: [
     {
       id: 'am1',

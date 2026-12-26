@@ -69,7 +69,7 @@ export default function AmbulanceDispatch() {
             return (
               <div
                 key={a.id}
-                className="mt-3 space-y-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm"
+                className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm"
               >
                 {call(a)}
                 <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export default function AmbulanceDispatch() {
             return (
               <div
                 key={a.id}
-                className="mt-3 space-y-2 rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm"
+                className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm"
               >
                 {call(a)}
                 {v && (

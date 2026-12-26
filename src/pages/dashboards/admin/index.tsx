@@ -146,11 +146,14 @@ export default function Admin() {
       </section>
       <section className="panel">
         <h2 className="mb-2 font-bold">Recent activity</h2>
-        {db.logs.slice(0, 8).map(l => (
-          <p key={l.id} className="border-t py-2 text-sm">
-            {l.text} <span className="text-slate-500">{new Date(l.at).toLocaleString('en-GB')}</span>
-          </p>
-        ))}
+        {db.logs
+          .filter(l => !l.text.startsWith('Demo switch'))
+          .slice(0, 8)
+          .map(l => (
+            <p key={l.id} className="border-t py-2 text-sm">
+              {l.text} <span className="text-slate-500">{new Date(l.at).toLocaleString('en-GB')}</span>
+            </p>
+          ))}
         {!db.logs.length && <p>No activity yet.</p>}
       </section>
     </div>

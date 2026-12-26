@@ -8,7 +8,7 @@ export default function Driver() {
   const [van, setVan] = useState(db.vehicles[0]?.id ?? '')
   const trips = db.ambulance.filter(a => a.vehicleId === van && a.status === 'DISPATCHED')
   return (
-    <div className="mx-auto max-w-md space-y-3">
+    <div className="space-y-3">
       <h1 className="text-2xl font-extrabold">My trips</h1>
       <select aria-label="My ambulance" className="field" value={van} onChange={e => setVan(e.target.value)}>
         {db.vehicles.map(v => (

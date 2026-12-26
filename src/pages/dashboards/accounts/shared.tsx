@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { type FormEvent } from 'react'
 import { uid, useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
@@ -67,7 +68,14 @@ export function Requests({ decide }: { decide?: boolean }) {
   }
   return (
     <ul className="panel divide-y">
-      {!db.approvals.length && <li className="text-sm">No discount or refund requests.</li>}
+      {!db.approvals.length && (
+        <li className="flex flex-col items-center gap-3 py-8 text-center text-sm">
+          No discount or refund requests.
+          <Link to={location.pathname.startsWith('/admin') ? '/admin/billing' : '/accounts'} className="btn">
+            Open billing
+          </Link>
+        </li>
+      )}
       {db.approvals.map(a => (
         <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
           <span>

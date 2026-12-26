@@ -26,7 +26,7 @@ export default function Patient() {
         )
         .map(
           a =>
-            `Token ${a.token ?? '-'}: ${db.doctors.find(d => d.id === a.doctorId)?.name}, ${a.date}, ${a.time}`
+            `${a.token ? `Token ${a.token}` : 'Token pending'}: ${db.doctors.find(d => d.id === a.doctorId)?.name}, ${a.date}, ${a.time}`
         )
     ],
     [

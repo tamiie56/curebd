@@ -16,11 +16,8 @@ export default function BloodGrid() {
           .reduce((s, b) => s + b.units, 0)
         const low = units < LOW_STOCK
         return (
-          <li
-            key={g}
-            className={`overflow-hidden rounded-md border bg-white ${low ? 'border-red-700' : 'border-slate-200'}`}
-          >
-            <p className="bg-red-800 px-4 py-2 text-2xl font-extrabold text-white">{g}</p>
+          <li key={g} className={'overflow-hidden rounded-md border border-slate-200 bg-white'}>
+            <p className="border-b border-slate-200 px-4 py-2 text-2xl font-extrabold">{g}</p>
             <div className="space-y-1 p-4">
               <p className="text-xl font-bold">
                 {units} {units === 1 ? 'unit' : 'units'}

@@ -1,3 +1,4 @@
+import Empty from '../../../components/Empty'
 import { useState } from 'react'
 import { useCure, uid } from '../../../context/CureContext'
 import { QuickForm, opts } from '../../../components/office'
@@ -13,7 +14,7 @@ export default function Ward({ view }: { view: 'rounds' | 'care' | 'transfers' }
     return (
       <div className="space-y-3">
         <h1 className="text-2xl font-extrabold">Bed transfer requests</h1>
-        {!db.transfers.length && <p className="panel">No requests.</p>}
+        {!db.transfers.length && <Empty text="No transfer requests." action="View beds" to="/admin/beds" />}
         {db.transfers.map(t => {
           const from = db.admissions.find(x => x.id === t.ref),
             free = db.beds.find(b => b.id === t.data.to)?.status === 'Available'
