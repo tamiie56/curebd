@@ -30,7 +30,7 @@ const cols = [
 ] as const
 export default function Footer() {
   return (
-    <footer className="print:hidden bg-ink pb-24 pt-12 text-sm text-slate-300">
+    <footer className="print:hidden bg-ink pb-24 pt-12 min-[1500px]:pb-6 text-sm text-slate-300">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-5">
         <div>
           <p className="text-xl font-extrabold text-white">CureBD</p>
@@ -53,6 +53,35 @@ export default function Footer() {
           <Link to="/auth" className="block text-xs text-slate-500 hover:text-white">
             Staff/Doctor Portal
           </Link>
+        </div>
+      </div>
+      <div className="mx-auto mt-10 max-w-6xl px-4">
+        <div className="flex flex-col items-center gap-3 border-t border-white/10 pt-6 text-center lg:flex-row lg:justify-between">
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-3">
+            <Link to="/privacy-policy" className="hover:text-primary">
+              Privacy Policy
+            </Link>
+            <span aria-hidden>/</span>
+            <Link to="/terms" className="hover:text-primary">
+              Terms &amp; Condition
+            </Link>
+            <span aria-hidden>/</span>
+            <Link to="/refund-policy" className="hover:text-primary">
+              Refund Policy
+            </Link>
+          </nav>
+          <p>&copy; {new Date().getFullYear()} CureBD</p>
+          <p>
+            System Design &amp; Developed By :{' '}
+            <a
+              href="https://regantoitsolution.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-white underline underline-offset-4 hover:text-primary"
+            >
+              Reganto IT Solution
+            </a>
+          </p>
         </div>
       </div>
     </footer>

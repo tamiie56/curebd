@@ -15,6 +15,7 @@ const BookAppointment = lazy(() => import('./pages/public/BookAppointment'))
 const Checkout = lazy(() => import('./pages/pharmacy/Checkout'))
 const Auth = lazy(() => import('./pages/Auth'))
 const LabTests = lazy(() => import('./pages/public/LabTests'))
+const Legal = lazy(() => import('./pages/public/Legal'))
 const BloodBank = lazy(() => import('./pages/public/BloodBank'))
 const Admin = lazy(() => import('./pages/dashboards/admin'))
 const Doctor = lazy(() => import('./pages/dashboards/doctor'))
@@ -93,6 +94,9 @@ export default function App() {
             <Route path="/pharmacy/checkout" element={<Checkout />} />
             <Route path="/book-appointment" element={<BookAppointment />} />
             <Route path="/lab-tests" element={<LabTests />} />
+            {['/privacy-policy', '/terms', '/refund-policy'].map(path => (
+              <Route key={path} path={path} element={<Legal />} />
+            ))}
             <Route path="/blood-bank" element={<BloodBank />} />
           </Route>
           <Route path="/auth" element={<Auth />} />

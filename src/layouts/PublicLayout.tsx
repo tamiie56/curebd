@@ -163,7 +163,16 @@ export default function PublicLayout() {
             )}
             <Link to="/book-appointment" className="btn !px-4">
               {t('Book')}
-              <span className="hidden sm:inline">&nbsp;{t('Appointment')}</span>
+              <span className="hidden sm:inline">
+                &nbsp;
+                {t(
+                  {
+                    '/privacy-policy': 'Privacy Policy',
+                    '/terms': 'Terms & Condition',
+                    '/refund-policy': 'Refund Policy'
+                  }[pathname] ?? 'Appointment'
+                )}
+              </span>
             </Link>
             <button
               className="lg:hidden"
