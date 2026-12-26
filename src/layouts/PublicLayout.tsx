@@ -53,7 +53,7 @@ export default function PublicLayout() {
     else window.scrollTo(0, 0)
   }, [pathname, hash, key])
   return (
-    <div className="site">
+    <div className={pathname === '/' ? 'site' : 'site plain'}>
       {strip && (
         <div className="top-strip relative print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-1.5 text-sm">
@@ -165,12 +165,7 @@ export default function PublicLayout() {
               {t('Book')}
               <span className="hidden sm:inline">
                 &nbsp;
-                {t(
-                  {
-                    '/privacy-policy': 'Privacy Policy',
-                    '/terms': 'Terms & Condition'
-                  }[pathname] ?? 'Appointment'
-                )}
+                {t('Appointment')}
               </span>
             </Link>
             <button
@@ -184,14 +179,6 @@ export default function PublicLayout() {
           </div>
         </nav>
       </header>
-      {pathname !== '/' && (
-        <p className="crumb mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-500 print:hidden">
-          <Link to="/">Home</Link> /{' '}
-          {links.find(l => pathname.startsWith(l[1]) && l[1] !== '/')?.[0] ??
-            more.find(m => m[1] === pathname)?.[0] ??
-            'Appointment'}
-        </p>
-      )}
       <Suspense
         fallback={
           <p role="status" className="p-6">

@@ -229,7 +229,7 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
   if (page)
     return (
       <>
-        <main className="min-h-[60vh]">{sections[page]}</main>
+        <main className="min-h-[60vh] [&>section]:pt-6">{sections[page]}</main>
         <Footer />
         {sos && <AmbulanceModal onClose={() => setSos(false)} />}
       </>

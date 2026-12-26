@@ -619,3 +619,8 @@ label > .field {
     height: 0.75rem;
   }
 }
+
+/* inner public pages: one white background from the navbar down */
+html:not(.dark) .site.plain {
+  background: #fff;
+}
