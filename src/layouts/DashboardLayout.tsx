@@ -271,8 +271,8 @@ export default function DashboardLayout({ role }: { role: Role }) {
         <aside
           className={`side-bar fixed bottom-0 left-0 top-14 z-20 flex w-60 shrink-0 flex-col overflow-y-auto p-3 transition-all md:visible md:sticky md:h-[calc(100vh-3.5rem)] md:translate-x-0 print:hidden ${drawer ? '' : 'invisible -translate-x-full'}`}
         >
-          <nav className="flex flex-col gap-1.5">{items.filter(i => i[0] !== 'Settings').map(link)}</nav>
-          <div className="mt-auto flex flex-col gap-1.5 pt-6">
+          <nav className="flex flex-col gap-0.5">{items.filter(i => i[0] !== 'Settings').map(link)}</nav>
+          <div className="mt-auto flex flex-col gap-0.5 pt-6">
             {items.filter(i => i[0] === 'Settings').map(link)}
             <button
               onClick={() => {
