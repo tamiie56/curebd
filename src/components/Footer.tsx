@@ -56,19 +56,22 @@ export default function Footer() {
         </div>
       </div>
       <div className="mx-auto mt-10 max-w-6xl px-4">
-        <div className="flex flex-col items-center gap-3 border-t border-white/10 pt-6 text-center lg:flex-row lg:justify-between">
-          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-3">
+        <div className="flex flex-col gap-5 border-t border-white/10 pt-6 lg:flex-row lg:items-center lg:justify-between">
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/privacy-policy" className="hover:text-primary">
               Privacy Policy
             </Link>
-            <span aria-hidden>/</span>
             <Link to="/terms" className="hover:text-primary">
               Terms &amp; Condition
             </Link>
           </nav>
-          <p>&copy; {new Date().getFullYear()} CureBD</p>
-          <p>
-            System Design &amp; Developed By :{' '}
+          <p className="order-last text-xs text-slate-400 lg:order-none lg:text-sm">
+            &copy; {new Date().getFullYear()} CureBD
+          </p>
+          <p className="rounded-xl bg-white/5 px-4 py-3 lg:bg-transparent lg:p-0">
+            <span className="block text-xs text-slate-400 lg:inline lg:text-sm lg:text-slate-300">
+              System Design &amp; Developed By :{' '}
+            </span>
             <a
               href="https://regantoitsolution.com/"
               target="_blank"

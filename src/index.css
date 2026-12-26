@@ -680,9 +680,21 @@ html:not(.dark) .site.plain {
   }
 }
 
-/* very small phones: show only the logo mark so the buttons fit */
-@media screen and (max-width: 359px) {
-  .site header nav > :first-child {
-    font-size: 0;
+/* phones: a slimmer floating navbar */
+@media screen and (max-width: 639px) {
+  .site header nav.max-w-6xl {
+    min-height: 4rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.875rem;
+  }
+  .site header > div {
+    min-height: 4rem;
+  }
+  .site header:has(~ main .hero),
+  .site header:has(~ main .pharmacy-top) {
+    margin-bottom: -4.75rem;
+  }
+  .site .pharmacy-top {
+    padding-top: 4.75rem;
   }
 }

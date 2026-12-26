@@ -132,6 +132,10 @@ export default function PublicLayout() {
                 ))}
               </div>
             </details>
+            <div className="flex items-center justify-between border-t border-slate-200 pt-3 sm:hidden">
+              <LangToggle />
+              <ThemeToggle />
+            </div>
             <Link to="/book-appointment" className="btn text-center sm:hidden">
               {t('Book Appointment')}
             </Link>
@@ -142,14 +146,16 @@ export default function PublicLayout() {
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2 text-sm font-bold sm:gap-4 xl:gap-6">
-            <LangToggle />
-            <ThemeToggle />
+            <div className="hidden sm:contents">
+              <LangToggle />
+              <ThemeToggle />
+            </div>
             {user ? (
               <details key={pathname} className="relative">
                 <summary
                   aria-label={`Profile of ${user.name}`}
                   title={user.name}
-                  className="block h-11 w-11 cursor-pointer list-none overflow-hidden border-2 border-slate-200"
+                  className="block h-10 w-10 cursor-pointer sm:h-11 sm:w-11 list-none overflow-hidden border-2 border-slate-200"
                   style={{ borderRadius: '50%' }}
                 >
                   <img src={avatar.src} alt="" className="h-full w-full object-cover" />
@@ -180,7 +186,7 @@ export default function PublicLayout() {
               </span>
             </Link>
             <button
-              className="xl:hidden"
+              className="grid h-10 w-10 place-items-center !rounded-full bg-ice xl:hidden"
               aria-label="Menu"
               aria-expanded={open}
               onClick={() => setOpen(!open)}
