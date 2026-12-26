@@ -2,7 +2,7 @@ import { useLang } from '../../lang'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Pill, Search, ShoppingCart, Upload, X } from 'lucide-react'
+import { Search, ShoppingCart, Upload, X } from 'lucide-react'
 import { today } from '../../utils'
 import { useCure } from '../../context/CureContext'
 import { tk } from '../../components/ui'
@@ -24,8 +24,8 @@ export default function Pharmacy() {
   return <main className="pb-24">
     <div className="bg-green-800 text-white print:hidden"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-5">
       <h1 className="mr-4 text-2xl font-bold">{t('Medicine at your door')}</h1>
-      <div className="relative min-w-[14rem] flex-1 text-ink"><Search size={18} className="absolute left-3 top-3 text-slate-400" />
-        <input className="field !pl-10" aria-label="Search medicine" placeholder={t('Search by brand or generic name')} value={q} onChange={e => setQ(e.target.value)} /></div>
+      <div className="relative min-w-[14rem] flex-1 text-ink">
+        <input className="field" aria-label="Search medicine" placeholder={t('Search by brand or generic name')} value={q} onChange={e => setQ(e.target.value)} /></div>
       <button onClick={() => setRx(true)} className="flex items-center gap-2 border border-white px-4 py-2 font-semibold"><Upload size={16} />Upload Prescription</button>
       <button onClick={() => setDrawer(true)} aria-label={`Open cart, ${count} items`} className="flex items-center gap-2 bg-white px-4 py-2 font-semibold text-ink"><ShoppingCart size={18} />Cart ({count})</button></div></div>
     <p className="bg-ink px-4 py-2 text-center text-sm text-white">Use code CURE10 for 10% off your cart.</p>
@@ -36,8 +36,7 @@ export default function Pharmacy() {
       <div><p className="mb-3 text-sm text-slate-600">{list.length} products</p>
         {!list.length && <p>No product found. Try another name or category.</p>}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">{list.map(m => <article key={m.id} className="panel flex flex-col !p-0">
-          <div className="relative grid h-28 place-items-center border-b border-slate-200"><Pill size={40} className="text-green-700" aria-hidden />
-            {m.prescriptionRequired && <span className="absolute left-2 top-2 bg-amber-800 px-2 py-0.5 text-xs font-bold text-white">Rx Required</span>}</div>
+          {m.prescriptionRequired && <span className="m-3 mb-0 self-start bg-amber-800 px-2 py-0.5 text-xs font-bold text-white">Rx Required</span>}
           <div className="flex flex-1 flex-col p-3"><h2 className="font-bold">{m.name}</h2><p className="text-sm text-slate-600">{m.generic}</p><p className="text-sm text-slate-600">{m.brand}, {m.pack}</p>
             <div className="mt-auto pt-3"><p className={`text-xs font-bold ${m.stock === 0 ? 'text-red-700' : m.stock < 20 ? 'text-amber-700' : 'text-green-700'}`}>{m.stock === 0 ? 'Out of stock' : m.stock < 20 ? `Only ${m.stock} left` : 'In stock'}</p>
               <b className="text-lg">{tk(m.price)}</b><button className="btn mt-2 w-full !bg-green-800 !px-2" disabled={m.stock === 0} onClick={() => addToCart(m.id)}>Add to Cart</button></div></div></article>)}</div></div></div>

@@ -149,3 +149,13 @@ label > .field { margin-top: .375rem; }
   @keyframes slide { from { transform: translateY(32px); } }
 }
 @media (prefers-reduced-motion: reduce) { .rise, .reveal { animation: none; } .lift:hover { transform: none; } }
+
+/* use the full screen width and give the menu room to breathe */
+@media screen {
+  .site .max-w-6xl { max-width: none; padding-inline: clamp(1rem, 2.5vw, 2.75rem); }
+  .site header nav { column-gap: clamp(1.1rem, 2.2vw, 3rem) !important; font-size: 1.0625rem; white-space: nowrap; }
+  .site header > div { min-height: 5rem; column-gap: 1.5rem; }
+}
+@media screen and (min-width: 1024px) {
+  .site header nav > div.lg\:static { column-gap: clamp(1rem, 2.4vw, 3.25rem); font-size: 1.0625rem; }
+}
