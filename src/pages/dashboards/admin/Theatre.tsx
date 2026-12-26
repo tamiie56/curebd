@@ -267,7 +267,7 @@ export default function Theatre() {
         ))}
       </div>
       {!list.length && <p className="panel text-sm text-slate-500">No surgeries here.</p>}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className={`grid items-start gap-4 ${list.length > 1 ? 'lg:grid-cols-2' : ''}`}>
         {list.map(s => (
           <SurgeryCard key={s.id} s={s} />
         ))}

@@ -1,12 +1,13 @@
 import { QuickForm } from './office'
 import { useCure } from '../context/CureContext'
 import type { Bed } from '../types'
+// status colour is only a thin edge and a dot, so the card stays white
 const color = {
-  Available: 'border-green-300 bg-green-50',
-  Occupied: 'border-red-300 bg-red-50',
-  Dirty: 'border-amber-300 bg-amber-100',
-  Cleaning: 'border-amber-300 bg-amber-50',
-  Reserved: 'border-sky-300 bg-sky-50'
+  Available: ['border-l-green-600', 'bg-green-600'],
+  Occupied: ['border-l-red-600', 'bg-red-600'],
+  Dirty: ['border-l-amber-700', 'bg-amber-700'],
+  Cleaning: ['border-l-amber-500', 'bg-amber-500'],
+  Reserved: ['border-l-sky-600', 'bg-sky-600']
 }
 // type, rate, billing unit
 const rates: [string, number, string][] = [
@@ -52,14 +53,20 @@ export default function BedGrid() {
                   const er = db.erCases.find(c => c.bed === b.id && c.status === 'IN_TREATMENT')
                   const occupant = db.patients.find(p => p.id === (a ?? er)?.patientId)?.name
                   return (
-                    <div key={b.id} className={`rounded-xl border p-3 text-sm ${color[b.status]}`}>
-                      <b>{b.id}</b>
+                    <div
+                      key={b.id}
+                      className={`rounded-xl border border-l-4 border-slate-200 bg-white p-3 text-sm ${color[b.status][0]}`}
+                    >
+                      <b className="flex items-center justify-between gap-2">
+                        {b.id}
+                        <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${color[b.status][1]}`} />
+                      </b>
                       {a || er ? (
                         <p>Occupied: {occupant}</p>
                       ) : (
                         <select
                           aria-label={`Status of ${b.id}`}
-                          className="mt-1 w-full rounded bg-white p-1"
+                          className="mt-2 w-full rounded border border-slate-200 bg-white p-1"
                           value={b.status}
                           onChange={e =>
                             update(

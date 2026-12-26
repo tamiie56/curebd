@@ -46,7 +46,11 @@ const withExtras = (Panel: ComponentType) =>
     return (
       <>
         <Panel />
-        {pathname === '/patient' ? <FeedbackBox /> : <AdminExtras path={pathname} />}
+        {pathname === '/patient' ? (
+          <FeedbackBox />
+        ) : (
+          pathname !== '/admin/settings' && <AdminExtras path={pathname} />
+        )}
       </>
     )
   }

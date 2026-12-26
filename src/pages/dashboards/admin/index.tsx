@@ -1,3 +1,4 @@
+import AdminExtras from '../../../features/AdminExtras'
 import { Link, useLocation } from 'react-router-dom'
 import { useCure } from '../../../context/CureContext'
 import { tk } from '../../../components/ui'
@@ -31,22 +32,28 @@ export default function Admin() {
   if (page === 'ambulance') return <AmbulanceDispatch />
   if (page === 'settings')
     return (
-      <div className="max-w-md space-y-4">
-        <Backup />
-        <div className="panel">
-          <h1 className="text-2xl font-extrabold">Settings</h1>
-          <p className="my-3">This deletes every change saved in this browser.</p>
-          <button
-            className="btn !bg-red-600"
-            onClick={() => {
-              if (confirm('Reset all demo data?')) {
-                reset()
-                switchRole('ADMIN')
-              }
-            }}
-          >
-            Reset Demo Data
-          </button>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-extrabold">Settings</h1>
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <Backup />
+          <div>
+            <div className="panel">
+              <h2 className="font-bold">Reset demo data</h2>
+              <p className="my-3">This deletes every change saved in this browser.</p>
+              <button
+                className="btn !bg-red-600"
+                onClick={() => {
+                  if (confirm('Reset all demo data?')) {
+                    reset()
+                    switchRole('ADMIN')
+                  }
+                }}
+              >
+                Reset Demo Data
+              </button>
+            </div>
+            <AdminExtras path="/admin/settings" />
+          </div>
         </div>
       </div>
     )
