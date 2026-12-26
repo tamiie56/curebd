@@ -129,3 +129,23 @@ label > .field { margin-top: .375rem; }
   .site .btn[class*="!bg-green"] { background-color: #166534; }
   .admin .side-link.active { background: #0369a1; color: #fff; }
 }
+
+/* Premium finish and light motion for the public site */
+@media screen {
+  .site .panel { border-radius: 12px !important; }
+  .site .btn, .site .field { border-radius: 8px !important; }
+  .site .btn:not([class*="!bg-"]) { background-color: #0f766e; }
+  .site .text-primary { color: #0f766e; }
+  .dark .site .text-primary { color: #5eead4; }
+  .site .top-strip, .site footer { background-color: #0a2540; }
+  .lift { transition: transform .25s ease, box-shadow .25s ease; }
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(10,37,64,.12) !important; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.rise { animation: rise .7s ease both; }
+/* slides up while scrolling in; never hidden, so nothing can stay blank */
+@supports (animation-timeline: view()) {
+  .reveal { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  @keyframes slide { from { transform: translateY(32px); } }
+}
+@media (prefers-reduced-motion: reduce) { .rise, .reveal { animation: none; } .lift:hover { transform: none; } }
