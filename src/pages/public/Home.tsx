@@ -44,10 +44,13 @@ export default function Home({ page }: { page?: 'departments' | 'doctors' | 'abo
       <button key={n} onClick={() => openDept(n)} className="panel lift overflow-hidden !p-0 text-left"><img src={pic(deptPhotos[i % deptPhotos.length])} alt="" loading="lazy" className="h-48 w-full object-cover" /><span className="block p-5"><b className="block text-xl">{n}</b><span className="text-slate-600">{text}</span></span></button>)}</div></div></section>),
     doctors: (
     <section id="doctors" className="bg-white py-20"><div className={`${wrap} reveal`}>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 className={h2}>{t('Featured doctors')}</h2>
-        <label className="text-sm font-semibold">Branch<select className="field min-w-[12rem]" value={br} onChange={e => setBr(e.target.value)}><option value="">All branches</option>{db.branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="text-sm font-semibold">Doctor name<input className="field" value={nm} onChange={e => setNm(e.target.value)} /></label>
-        <label className="text-sm font-semibold">Department<select className="field min-w-[15rem]" value={spec} onChange={e => setSpec(e.target.value)}>{['All', ...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s}>{s}</option>)}</select></label></div>
+      <h2 className={`${h2} mb-6`}>{t('Featured doctors')}</h2>
+      <div className="panel mb-4 grid gap-4 !p-5 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end">
+        <label className="text-sm font-semibold">Doctor name<input className="field" placeholder="Type a name" value={nm} onChange={e => setNm(e.target.value)} /></label>
+        <label className="text-sm font-semibold">Department<select className="field" value={spec} onChange={e => setSpec(e.target.value)}>{['All', ...new Set(db.doctors.map(d => d.specialty))].map(s => <option key={s} value={s}>{s === 'All' ? 'All departments' : s}</option>)}</select></label>
+        <label className="text-sm font-semibold">Branch<select className="field" value={br} onChange={e => setBr(e.target.value)}><option value="">All branches</option>{db.branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <button className="btn !py-3" disabled={spec === 'All' && !br && !nm} onClick={() => { setSpec('All'); setBr(''); setNm('') }}>Clear filters</button></div>
+      <p role="status" className="mb-4 text-sm text-slate-600">{db.doctors.filter((d, i) => (spec === 'All' || d.specialty === spec) && (!br || branchIdsFor(d, i).includes(br)) && d.name.toLowerCase().includes(nm.trim().toLowerCase())).length} doctors found</p>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{db.doctors.filter((d, i) => (spec === 'All' || d.specialty === spec) && (!br || branchIdsFor(d, i).includes(br)) && d.name.toLowerCase().includes(nm.trim().toLowerCase())).map(d => <article key={d.id} className="panel lift flex flex-col !p-0">
         {d.photo && <img src={d.photo} alt={d.name} className="h-52 w-full object-cover object-top" />}
         <div className="flex flex-1 flex-col p-5"><h3 className="text-lg font-bold">{d.name}</h3><p className="font-semibold text-primary">{d.specialty}</p><p className="text-sm text-slate-600">{d.degree}</p>
