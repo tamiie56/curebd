@@ -28,21 +28,6 @@ const cols = [
     ]
   ]
 ] as const
-const legal = [
-  ['Privacy Policy', '/privacy-policy'],
-  ['Terms & Condition', '/terms']
-] as const
-const copyright = `© ${new Date().getFullYear()} CureBD`
-const credit = (
-  <a
-    href="https://regantoitsolution.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="font-bold text-white underline underline-offset-4 hover:text-primary"
-  >
-    Reganto IT Solution
-  </a>
-)
 export default function Footer() {
   return (
     <footer className="print:hidden bg-ink pb-24 pt-12 min-[1500px]:pb-6 text-sm text-slate-300">
@@ -71,38 +56,29 @@ export default function Footer() {
         </div>
       </div>
       <div className="mx-auto mt-8 max-w-6xl px-4">
-        {/* phones and tablets: same two columns as the links above */}
-        <div className="grid grid-cols-2 gap-x-4 lg:hidden">
-          <div className="space-y-2">
-            <p className="font-bold text-white">Legal</p>
-            {legal.map(([name, to]) => (
-              <Link key={to} to={to} className="block hover:text-primary">
-                {name}
-              </Link>
-            ))}
-          </div>
-          <div className="space-y-2">
-            <p className="font-bold text-white">Developed by</p>
-            <p>{credit}</p>
-          </div>
-          <p className="col-span-2 mt-8 border-t border-white/10 pt-5 text-center text-slate-400">
-            {copyright}
-          </p>
-        </div>
-        <div className="hidden items-center justify-between border-t border-white/10 pt-6 lg:flex">
-          <nav aria-label="Legal" className="flex gap-x-3">
-            {legal.map(([name, to], i) => (
-              <span key={to} className="flex gap-x-3">
-                {i > 0 && <span aria-hidden>/</span>}
-                <Link to={to} className="hover:text-primary">
-                  {name}
-                </Link>
-              </span>
-            ))}
+        <div className="flex items-center justify-center gap-x-3 whitespace-nowrap border-t border-white/10 pt-5 text-xs sm:gap-x-6 sm:text-sm">
+          <nav aria-label="Legal" className="flex gap-x-1.5 sm:gap-x-3">
+            <Link to="/privacy-policy" className="hover:text-primary">
+              Privacy Policy
+            </Link>
+            <span aria-hidden>/</span>
+            <Link to="/terms" className="hover:text-primary">
+              Terms &amp; Condition
+            </Link>
           </nav>
-          <p>{copyright}</p>
-          <p>System Design &amp; Developed By : {credit}</p>
+          <p>&copy; {new Date().getFullYear()} CureBD</p>
         </div>
+        <p className="mt-3 text-center text-xs sm:text-sm">
+          System Design &amp; Developed By :{' '}
+          <a
+            href="https://regantoitsolution.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-white underline underline-offset-4 hover:text-primary"
+          >
+            Reganto IT Solution
+          </a>
+        </p>
       </div>
     </footer>
   )
