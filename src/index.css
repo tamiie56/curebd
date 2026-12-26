@@ -159,3 +159,10 @@ label > .field { margin-top: .375rem; }
 @media screen and (min-width: 1024px) {
   .site header nav > div.lg\:static { column-gap: clamp(1rem, 2.4vw, 3.25rem); font-size: 1.0625rem; }
 }
+/* balanced page width: clear side margins without stretching */
+@media screen {
+  .site .max-w-6xl { max-width: 90rem; padding-inline: 1rem; }
+}
+@media screen and (min-width: 1024px) {
+  .site .max-w-6xl { max-width: min(90rem, 86vw); padding-inline: 0; }
+}
