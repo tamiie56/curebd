@@ -6,4 +6,11 @@ import App from './App'
 import { CureProvider } from './context/CureContext'
 import './index.css'
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <BrowserRouter><MotionConfig reducedMotion="user"><CureProvider><App /></CureProvider></MotionConfig></BrowserRouter>)
+  <BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <CureProvider>
+        <App />
+      </CureProvider>
+    </MotionConfig>
+  </BrowserRouter>
+)
