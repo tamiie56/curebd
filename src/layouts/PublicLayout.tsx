@@ -6,7 +6,7 @@ import { Logo } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
 import { LangToggle, useLang } from '../lang'
 import HelpWidget from '../components/HelpWidget'
-const links = [['Home', '/'], ['Doctors', '/#doctors'], ['Departments', '/#departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/#about']]
+const links = [['Home', '/'], ['Doctors', '/doctors'], ['Departments', '/departments'], ['Lab Tests', '/lab-tests'], ['Pharmacy', '/pharmacy'], ['Blood Bank', '/blood-bank'], ['About', '/about']]
 export default function PublicLayout() {
   const { user, logout } = useCure()
   const [strip, setStrip] = useState(() => { try { return !sessionStorage.getItem('curebd-strip-closed') } catch { return true } })

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-const cols = [['Care', [['Find doctors', '/#doctors'], ['Departments', '/#departments'], ['Lab tests', '/lab-tests']]], ['Services', [['Book appointment', '/book-appointment'], ['Pharmacy', '/pharmacy'], ['Blood bank', '/blood-bank'], ['About', '/#about']]]] as const
+const cols = [['Care', [['Find doctors', '/doctors'], ['Departments', '/departments'], ['Lab tests', '/lab-tests']]], ['Services', [['Book appointment', '/book-appointment'], ['Pharmacy', '/pharmacy'], ['Blood bank', '/blood-bank'], ['About', '/about']]]] as const
 export default function Footer() {
   return <footer className="print:hidden bg-ink pb-24 pt-12 text-sm text-slate-300"><div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-4">
     <div><p className="text-xl font-extrabold text-white">CureBD</p><p className="mt-2">Healthcare for every family in Bangladesh.</p></div>

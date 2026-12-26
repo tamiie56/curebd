@@ -32,7 +32,7 @@ export default function App() {
   const tv = useLocation().pathname.startsWith('/display/')
   return <><Routes>
     <Route path="/display/queue" element={<QueueDisplay />} />
-    <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/pharmacy" element={<Pharmacy />} /><Route path="/pharmacy/checkout" element={<Checkout />} /><Route path="/book-appointment" element={<BookAppointment />} /><Route path="/lab-tests" element={<LabTests />} /><Route path="/blood-bank" element={<BloodBank />} /></Route>
+    <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/doctors" element={<Home key="doctors" page="doctors" />} /><Route path="/departments" element={<Home key="departments" page="departments" />} /><Route path="/about" element={<Home key="about" page="about" />} /><Route path="/pharmacy" element={<Pharmacy />} /><Route path="/pharmacy/checkout" element={<Checkout />} /><Route path="/book-appointment" element={<BookAppointment />} /><Route path="/lab-tests" element={<LabTests />} /><Route path="/blood-bank" element={<BloodBank />} /></Route>
     <Route path="/auth" element={<Auth />} />
     {panels.map(([role, Page]) => <Route key={role} path={`${home[role]}/*`} element={<DashboardLayout role={role} />}><Route path="*" element={<Page />} /></Route>)}
     <Route path="*" element={<Navigate to="/" replace />} />
