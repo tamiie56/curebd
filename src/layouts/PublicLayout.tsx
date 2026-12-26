@@ -57,7 +57,7 @@ export default function PublicLayout() {
     <div className={pathname === '/' ? 'site' : 'site plain'}>
       {strip && (
         <div className="top-strip relative print:hidden">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-1.5 text-sm">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 py-1.5 pl-4 pr-12 text-sm sm:px-4">
             <span>
               National emergency: <b>999</b>
             </span>
@@ -87,7 +87,7 @@ export default function PublicLayout() {
         <nav className="bg-white mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Logo />
           <div
-            className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium lg:static lg:flex lg:flex-row lg:items-center lg:bg-transparent lg:p-0`}
+            className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 bg-white p-4 text-sm font-medium xl:static xl:flex xl:flex-row xl:items-center xl:bg-transparent xl:p-0`}
           >
             {links.map(([n, to]) => (
               <Link
@@ -120,7 +120,7 @@ export default function PublicLayout() {
               >
                 More
               </summary>
-              <div className="more-menu panel z-50 mt-3 flex flex-col !p-2 lg:absolute lg:right-0 lg:w-56 lg:shadow-xl">
+              <div className="more-menu panel z-50 mt-3 flex flex-col !p-2 xl:absolute xl:right-0 xl:w-56 xl:shadow-xl">
                 {more.map(([n, to]) => (
                   <Link
                     key={to}
@@ -132,8 +132,16 @@ export default function PublicLayout() {
                 ))}
               </div>
             </details>
+            <Link to="/book-appointment" className="btn text-center sm:hidden">
+              {t('Book Appointment')}
+            </Link>
+            {!user && (
+              <Link to="/auth" className="sm:hidden">
+                {t('Sign In')}
+              </Link>
+            )}
           </div>
-          <div className="flex items-center gap-4 text-sm font-bold lg:gap-6">
+          <div className="flex shrink-0 items-center gap-2 text-sm font-bold sm:gap-4 xl:gap-6">
             <LangToggle />
             <ThemeToggle />
             {user ? (
@@ -160,9 +168,11 @@ export default function PublicLayout() {
                 </div>
               </details>
             ) : (
-              <Link to="/auth">{t('Sign In')}</Link>
+              <Link to="/auth" className="hidden sm:block">
+                {t('Sign In')}
+              </Link>
             )}
-            <Link to="/book-appointment" className="btn !px-4">
+            <Link to="/book-appointment" className="btn hidden !px-4 sm:block">
               {t('Book')}
               <span className="hidden sm:inline">
                 &nbsp;
@@ -170,7 +180,7 @@ export default function PublicLayout() {
               </span>
             </Link>
             <button
-              className="lg:hidden"
+              className="xl:hidden"
               aria-label="Menu"
               aria-expanded={open}
               onClick={() => setOpen(!open)}

@@ -542,7 +542,7 @@ label > .field {
   }
 }
 @media screen and (min-width: 1024px) {
-  .site header nav > div.lg\:static {
+  .site header nav > div.xl\:static {
     column-gap: clamp(1rem, 2.4vw, 3.25rem);
     font-size: 1.0625rem;
   }
@@ -601,11 +601,11 @@ label > .field {
 }
 
 /* navbar spacing, and a bridge so the hover menu does not close on the way down */
-@media screen and (min-width: 1024px) {
+@media screen and (min-width: 1280px) {
   .site header nav > :first-child {
     margin-right: 2rem;
   }
-  .site header nav > div.lg\:static {
+  .site header nav > div.xl\:static {
     column-gap: clamp(0.75rem, 1.3vw, 1.75rem);
   }
   .more-menu::before {
@@ -652,5 +652,37 @@ html:not(.dark) .site.plain {
     margin-left: -0.75rem;
     padding-left: 0.875rem;
     border-right: 1px solid var(--line);
+  }
+}
+
+/* narrow laptops: tighter navbar so it fits without side scroll */
+@media screen and (min-width: 1280px) and (max-width: 1439px) {
+  .site header nav,
+  .site header nav > div.xl\:static {
+    column-gap: 0.85rem !important;
+    font-size: 1rem;
+  }
+  .site header nav > :first-child {
+    margin-right: 0;
+  }
+  .site header nav.max-w-6xl {
+    padding-inline: 1rem;
+  }
+  .site header nav .xl\:gap-6 {
+    gap: 0.75rem;
+  }
+}
+
+/* phones: keep the close button clear of the emergency bar text */
+@media screen and (max-width: 639px) {
+  .site .top-strip > div.max-w-6xl {
+    padding-right: 3rem;
+  }
+}
+
+/* very small phones: show only the logo mark so the buttons fit */
+@media screen and (max-width: 359px) {
+  .site header nav > :first-child {
+    font-size: 0;
   }
 }

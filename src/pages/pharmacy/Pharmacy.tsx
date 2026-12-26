@@ -66,7 +66,7 @@ export default function Pharmacy() {
       <p className="bg-ink px-4 py-2 text-center text-sm text-white">
         Use code CURE10 for 10% off your cart.
       </p>
-      <div className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-6 md:grid-cols-[14rem_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-6 px-4 py-6 md:grid-cols-[14rem_1fr]">
         <aside className="panel !p-0">
           <div className="grid grid-cols-2 border-b border-slate-200">
             {['Medicines', 'Optical'].map((label, i) => (
